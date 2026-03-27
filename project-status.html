@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>專案進度報告</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans TC', 'Inter', sans-serif;
+    background: #f7f8fa;
+    color: #1a1a2e;
+    min-height: 100vh;
+    padding: 40px 52px 36px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .header-left h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: #111827;
+    letter-spacing: -0.3px;
+    margin-bottom: 6px;
+  }
+
+  .ref-row {
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .ref-row a, .ref-row span.ref {
+    color: #2563eb;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: rgba(37,99,235,0.3);
+    font-family: 'Inter', monospace;
+    font-size: 12px;
+  }
+
+  .header-right {
+    text-align: right;
+    padding-top: 4px;
+  }
+
+  .header-right .date {
+    font-size: 13px;
+    color: #9ca3af;
+    margin-bottom: 3px;
+  }
+
+  /* ── Table ── */
+  .table-wrap {
+    flex: 1;
+    overflow: visible;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead tr {
+    background: #1e293b;
+    color: #e2e8f0;
+  }
+
+  thead th {
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: left;
+    border: 1px solid #334155;
+  }
+
+  thead th:first-child { border-radius: 8px 0 0 0; }
+  thead th:last-child  { border-radius: 0 8px 0 0; }
+
+  tbody tr {
+    background: #fff;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  tbody tr:hover { background: #f9fafb; }
+
+  /* project group separators */
+  tbody tr.group-start td { border-top: 2px solid #d1d5db; }
+
+  td {
+    padding: 9px 14px;
+    vertical-align: top;
+    border-right: 1px solid #e5e7eb;
+    border-left: 1px solid #e5e7eb;
+    line-height: 1.55;
+    color: #374151;
+  }
+
+  /* project label cell */
+  td.project-cell {
+    font-weight: 800;
+    font-size: 13px;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+    border-right: 2px solid #e5e7eb;
+    min-width: 80px;
+  }
+
+  td.project-cell.stopped {
+    background: #fef2f2;
+    color: #dc2626;
+    border-left: 3px solid #ef4444;
+  }
+
+  td.project-cell.active {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-left: 3px solid #3b82f6;
+  }
+
+  td.project-cell.wifi {
+    background: #f0fdf4;
+    color: #15803d;
+    border-left: 3px solid #22c55e;
+  }
+
+  /* unit cell */
+  td.unit-cell {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    white-space: nowrap;
+    vertical-align: middle;
+    background: #fafafa;
+    min-width: 90px;
+  }
+
+  /* feature cell */
+  td.feature-cell {
+    font-weight: 600;
+    color: #111827;
+    white-space: nowrap;
+    vertical-align: middle;
+    min-width: 120px;
+  }
+
+  /* requirement cell */
+  td.req-cell {
+    color: #374151;
+    min-width: 200px;
+  }
+
+  td.req-cell ul {
+    padding-left: 14px;
+  }
+
+  td.req-cell li {
+    margin-bottom: 2px;
+    font-size: 12.5px;
+  }
+
+  td.req-cell p {
+    font-size: 12.5px;
+  }
+
+  /* status cell */
+  td.status-cell {
+    min-width: 200px;
+    font-size: 12.5px;
+  }
+
+  .status-done {
+    display: inline-block;
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  .status-wip {
+    display: inline-block;
+    background: #fef9c3;
+    color: #a16207;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  .status-stopped-tag {
+    display: inline-block;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  .status-pending {
+    display: inline-block;
+    background: #f3f4f6;
+    color: #9ca3af;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  .hl { color: #ea580c; font-weight: 600; }
+  .hl-blue { color: #2563eb; font-weight: 600; }
+  .hl-green { color: #15803d; font-weight: 600; }
+
+  /* ticket cell */
+  td.ticket-cell {
+    white-space: nowrap;
+    vertical-align: top;
+    min-width: 140px;
+  }
+
+  .ticket {
+    display: inline-block;
+    font-family: 'Inter', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 5px;
+    margin: 1px 0;
+    white-space: nowrap;
+  }
+
+  .t-hw  { background: #ede9fe; color: #6d28d9; }
+  .t-ios { background: #fef3c7; color: #92400e; }
+  .t-and { background: #d1fae5; color: #065f46; }
+  .t-cmn { background: #ccfbf1; color: #0f766e; }
+  .t-app { background: #e0e7ff; color: #3730a3; }
+  .t-web { background: #f0f9ff; color: #0369a1; }
+
+  .ticket-block { display: flex; flex-direction: column; gap: 3px; }
+  .ticket:hover { opacity: 0.75; cursor: pointer; }
+
+  /* note row */
+  tr.note-row td {
+    background: #fffbeb;
+    border-top: 1px dashed #fcd34d;
+    font-size: 12px;
+    color: #92400e;
+    text-align: center;
+    padding: 8px 14px;
+    font-weight: 500;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .legend { display: flex; gap: 18px; }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #9ca3af;
+  }
+
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-red   { background: #ef4444; }
+  .dot-blue  { background: #3b82f6; }
+  .dot-green { background: #22c55e; }
+
+  .footer-note { font-size: 11px; color: #d1d5db; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-left">
+    <h1>WiFi NAS / JOJO-20 / JOJO-21 專案進度報告</h1>
+    <div class="ref-row">
+      參考單：
+      <span class="ref">HWRJOJO2-2</span> &nbsp;·&nbsp;
+      <span class="ref">HWRJOJO2-54</span> &nbsp;·&nbsp;
+      <span class="ref">CMNWQPKG-14</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="date">2026.03 · PM Sync</div>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>專案</th>
+      <th>開發單位</th>
+      <th>功能項目</th>
+      <th>需求項目</th>
+      <th>Status / 說明</th>
+      <th>Jira Ticket</th>
+    </tr>
+  </thead>
+  <tbody>
+
+    <!-- ══ JOJO-20 ══ -->
+    <tr class="group-start">
+      <td class="project-cell stopped" rowspan="3">JOJO-20<br><span style="font-size:10px;font-weight:500;">RK3568</span></td>
+      <td class="unit-cell">Mobile App</td>
+      <td class="feature-cell">QManager<br><span style="font-size:11px;font-weight:400;color:#9ca3af;">iOS / Android</span></td>
+      <td class="req-cell">
+        <ul>
+          <li>Qmanager Supports JOJO-20: Wi-Fi configuration</li>
+          <li>NAS Initialization 流程</li>
+        </ul>
+      </td>
+      <td class="status-cell">
+        軟體開發完成 <span class="status-done">DONE</span><br>
+        <span style="color:#9ca3af; font-size:12px;">因平台停案，目前封存</span>
+      </td>
+      <td class="ticket-cell">
+        <div class="ticket-block">
+          <span class="ticket t-ios">IOSQM000-1805</span>
+          <span class="ticket t-ios">IOSQM000-1806</span>
+          <span class="ticket t-and">ANDQM000-2609</span>
+          <span class="ticket t-and">ANDQM000-2610</span>
+        </div>
+      </td>
+    </tr>
+
+    <tr>
+      <td class="unit-cell">QTS FW</td>
+      <td class="feature-cell">Web Initialization</td>
+      <td class="req-cell">
+        <p>進入初始化流程，與 QTS 初始化流程相同，但需加入建立 Pool 的流程</p>
+      </td>
+      <td class="status-cell">
+        軟體開發完成 <span class="status-done">DONE</span><br>
+        <span style="color:#9ca3af; font-size:12px;">因平台停案，目前封存</span>
+      </td>
+      <td class="ticket-cell">
+        <span class="ticket t-web">COMQTSWI-169</span>
+      </td>
+    </tr>
+
+    <tr>
+      <td class="unit-cell" colspan="4" style="background:#fef2f2; color:#b91c1c; font-size:12px; font-weight:500; border-left:none;">
+        停案原因：硬體平台 RK3568 決定汰換 <span class="status-stopped-tag">停案</span>，軟體功能雖已完成，整案由改用 RK3576 的 <strong>JOJO-21</strong> 接替。
+      </td>
+      <td class="ticket-cell">
+        <span class="ticket t-hw">HWRJOJO2-2</span>
+      </td>
+    </tr>
+
+    <!-- ══ JOJO-21 ══ -->
+    <tr class="group-start">
+      <td class="project-cell active" rowspan="4">JOJO-21<br><span style="font-size:10px;font-weight:500;">RK3576</span></td>
+      <td class="unit-cell" rowspan="3">HW / BSP</td>
+      <td class="feature-cell">QTS / Platform<br>Porting</td>
+      <td class="req-cell"><p>QTS & 基礎平台移植至 RK3576</p></td>
+      <td class="status-cell"><span class="hl-blue">Porting 進行中</span> <span class="status-wip">WIP</span></td>
+      <td class="ticket-cell">
+        <div class="ticket-block">
+          <span class="ticket t-hw">HWRJOJO2-55</span>
+          <span class="ticket t-hw">HWRJOJO2-56</span>
+        </div>
+      </td>
+    </tr>
+
+    <tr>
+      <td class="feature-cell">WiFi 6E Porting</td>
+      <td class="req-cell"><p>WiFi 6E driver 移植至 RK3576</p></td>
+      <td class="status-cell"><span class="hl-blue">Porting 進行中</span> <span class="status-wip">WIP</span></td>
+      <td class="ticket-cell"><span class="ticket t-hw">HWRJOJO2-57</span></td>
+    </tr>
+
+    <tr>
+      <td class="feature-cell">WiFi 7 Porting</td>
+      <td class="req-cell"><p>WiFi 7 driver 移植至 RK3576</p></td>
+      <td class="status-cell"><span class="hl-blue">Porting 進行中</span> <span class="status-wip">WIP</span></td>
+      <td class="ticket-cell"><span class="ticket t-hw">HWRJOJO2-58</span></td>
+    </tr>
+
+    <tr>
+      <td class="unit-cell">Mobile App /<br>QTS FW</td>
+      <td class="feature-cell">QManager / Web<br><span style="font-size:11px;font-weight:400;color:#9ca3af;">iOS / Android / Web</span></td>
+      <td class="req-cell"><p>需求同 JOJO-20，無需重新規劃</p></td>
+      <td class="status-cell">
+        待平台 ready 後開立 <span class="status-pending">PENDING</span><br>
+        <span style="color:#9ca3af; font-size:12px;">SW 需求無變化</span>
+      </td>
+      <td class="ticket-cell">
+        <span style="font-size:11px;color:#9ca3af; font-style:italic;">待平台測試後<br>評估修改項目</span>
+      </td>
+    </tr>
+
+    <!-- ══ WiFi NAS ══ -->
+    <tr class="group-start">
+      <td class="project-cell wifi" rowspan="4">WiFi NAS<br><span style="font-size:10px;font-weight:500;">EW-7611UXB</span></td>
+      <td class="unit-cell" rowspan="3">QTS FW /<br>Driver</td>
+      <td class="feature-cell">Driver Porting<br><span style="font-size:11px;font-weight:400;color:#9ca3af;">Kernel 5.10</span></td>
+      <td class="req-cell"><p>Edimax EW-7611UXB driver porting（WiFi 6 + BT）</p></td>
+      <td class="status-cell">Kernel 5.10 <span class="status-wip">驗證中</span></td>
+      <td class="ticket-cell"><span class="ticket t-cmn">CMNWQPKG-14</span></td>
+    </tr>
+
+    <tr>
+      <td class="feature-cell">Driver Porting<br><span style="font-size:11px;font-weight:400;color:#9ca3af;">Kernel 6</span></td>
+      <td class="req-cell"><p>Edimax EW-7611UXB driver porting（WiFi 6 + BT）</p></td>
+      <td class="status-cell">Kernel 6.x (alpha branch) <span class="status-wip">驗證中</span></td>
+      <td class="ticket-cell"><span class="ticket t-cmn">CMNWQPKG-14</span></td>
+    </tr>
+
+    <tr>
+      <td class="feature-cell">新平台驗證</td>
+      <td class="req-cell"><p>在 support 的機種上驗證（轉 porting driver）</p></td>
+      <td class="status-cell">
+        <span class="hl">驗證進行中</span> <span class="status-wip">WIP</span>
+      </td>
+      <td class="ticket-cell"><span class="ticket t-cmn">CMNWQPKG-15</span></td>
+    </tr>
+
+    <tr>
+      <td class="unit-cell">Mobile App /<br>QTS FW</td>
+      <td class="feature-cell">All-in-One App<br><span style="font-size:11px;font-weight:400;color:#9ca3af;">iOS / Android / Web</span></td>
+      <td class="req-cell">
+        <ul>
+          <li>WiFi / BT 設定</li>
+          <li>Auto config</li>
+          <li>AI Agent</li>
+        </ul>
+      </td>
+      <td class="status-cell">
+        <span class="hl">需求彙整中</span> <span class="status-wip">WIP</span><br>
+        <span style="color:#9ca3af; font-size:12px;">平台已 ready，軟體開發進行中</span>
+      </td>
+      <td class="ticket-cell"><span class="ticket t-app">AINASMOB-1</span></td>
+    </tr>
+
+  </tbody>
+</table>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot dot-red"></div>停案</div>
+    <div class="legend-item"><div class="legend-dot dot-blue"></div>HW Porting 進行中</div>
+    <div class="legend-item"><div class="legend-dot dot-green"></div>SW 開發中</div>
+  </div>
+  <div class="footer-note">Updated 2026.03 · PM Sync</div>
+</div>
+
+<script>
+  const BASE = 'https://qnap-jira.qnap.com.tw/browse/';
+  document.querySelectorAll('.ticket, .ticket-ref').forEach(el => {
+    const key = el.textContent.trim();
+    if (/^[A-Z][A-Z0-9]+-\d+$/.test(key)) {
+      const a = document.createElement('a');
+      a.href = BASE + key;
+      a.target = '_blank';
+      a.style.cssText = 'text-decoration:none; color:inherit;';
+      el.parentNode.insertBefore(a, el);
+      a.appendChild(el);
+    }
+  });
+</script>
+</body>
+</html>

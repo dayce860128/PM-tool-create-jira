@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390">
+<title>QNAP App Flow</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system,'SF Pro Display',BlinkMacSystemFont,'Inter',sans-serif;
+  background:#f5f7f8; width:390px; overflow-x:hidden;
+}
+
+/* ── Screen transitions ── */
+.screen { display:none; flex-direction:column; min-height:100vh; background:#f5f7f8; position:relative; animation:fadeIn 0.25s ease; }
+.screen.active { display:flex; }
+@keyframes fadeIn { from { opacity:0; transform:translateX(18px); } to { opacity:1; transform:none; } }
+
+/* ═══════════════════ LOGIN ═══════════════════ */
+#login { background:#f5f7f8; }
+.login-nav { padding:24px 16px 16px; }
+.login-main { padding:16px 24px 0; display:flex; flex-direction:column; align-items:center; }
+.logo { width:64px;height:64px;border-radius:24px;background:#0066ff;
+  box-shadow:0 10px 15px -3px rgba(0,102,255,0.2);
+  display:flex;align-items:center;justify-content:center;margin-bottom:32px; }
+.logo span { font-size:36px;font-weight:700;color:#fff; }
+.heading { font-size:28px;font-weight:700;color:#0f172a;letter-spacing:-.7px;margin-bottom:32px;text-align:center; }
+.form { width:100%;display:flex;flex-direction:column;gap:16px;padding-bottom:32px; }
+.field-label { font-size:14px;font-weight:600;color:#0f172a;margin-bottom:8px;padding-left:4px; }
+.field-wrap { position:relative; }
+.field-input {
+  width:100%;height:56px;border-radius:24px;border:1.5px solid #e2e8f0;
+  background:#fff;padding:0 20px;font-size:16px;color:#0f172a;outline:none;font-family:inherit;
+  transition:border-color .2s;
+}
+.field-input::placeholder { color:#94a3b8; }
+.field-input:focus,.field-input.filled { border-color:#0066ff; }
+.field-input.pw { padding-right:52px; }
+.eye-btn { position:absolute;right:18px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;opacity:.4; }
+.remember-row { display:flex;align-items:center;justify-content:space-between;padding:8px 4px; }
+.toggle-row { display:flex;align-items:center;gap:12px;cursor:pointer; }
+.toggle { width:40px;height:24px;border-radius:12px;background:#e2e8f0;position:relative;transition:background .2s; }
+.toggle.on { background:#0066ff; }
+.toggle-thumb { position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:4px;left:4px;transition:left .2s; }
+.toggle.on .toggle-thumb { left:20px; }
+.remember-label { font-size:14px;font-weight:500;color:#475569;user-select:none; }
+.signin-btn {
+  width:100%;height:56px;border-radius:24px;border:none;font-size:16px;font-weight:700;
+  font-family:inherit;background:#e2e8f0;color:#94a3b8;cursor:not-allowed;transition:all .25s;
+}
+.signin-btn.on { background:#0066ff;color:#fff;cursor:pointer;box-shadow:0 8px 20px -4px rgba(0,102,255,.35); }
+.signin-btn.on:hover { background:#0052cc; }
+.forgot { text-align:center;font-size:14px;font-weight:600;color:#0066ff;margin-top:8px;cursor:pointer; }
+.divider { display:flex;align-items:center;gap:16px;padding:28px 0; }
+.div-line { flex:1;height:1px;background:#e2e8f0; }
+.div-text { font-size:14px;font-weight:500;color:#94a3b8;letter-spacing:.7px;text-transform:uppercase; }
+.social-btns { display:flex;flex-direction:column;gap:12px; }
+.social-btn { width:100%;height:56px;background:#fff;border:1.5px solid #e2e8f0;border-radius:24px;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  cursor:pointer;font-size:16px;font-weight:600;color:#334155;font-family:inherit;transition:background .2s; }
+.social-btn:hover { background:#f8fafc; }
+.footer-txt { text-align:center;font-size:14px;color:#475569;padding-top:28px;padding-bottom:32px; }
+.footer-txt a { font-weight:700;color:#0066ff;text-decoration:none; }
+.bottom-bar { height:4px;background:linear-gradient(90deg,rgba(0,102,255,.1),#0066ff 50%,rgba(0,102,255,.1)); margin-top:auto; }
+
+/* ═══════════════════ WORKSPACE ═══════════════════ */
+#workspace { background:#f1f4f8; }
+.ws-header {
+  background:#fff;padding:14px 16px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid #e8edf2;
+}
+.ws-avatar { width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px solid #e2e8f0; }
+.ws-avatar img { width:100%;height:100%;object-fit:cover; }
+.ws-user-info { flex:1;margin-left:12px; }
+.ws-welcome { font-size:12px;color:#94a3b8; }
+.ws-name { font-size:16px;font-weight:700;color:#0f172a; }
+.ws-icons { display:flex;gap:10px; }
+.ws-icon-btn { width:36px;height:36px;border-radius:50%;background:#f1f4f8;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:16px; }
+.ws-body { padding:20px 16px; }
+.ws-title { font-size:22px;font-weight:700;color:#0f172a;margin-bottom:16px; }
+.ws-tabs { display:flex;border-bottom:2px solid #e2e8f0;margin-bottom:20px; }
+.ws-tab { padding:8px 16px 10px;font-size:14px;font-weight:600;color:#94a3b8;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px; }
+.ws-tab.active { color:#0066ff;border-bottom-color:#0066ff; }
+.ws-section-label { font-size:11px;font-weight:600;color:#94a3b8;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between; }
+.ws-badge { background:#dbeafe;color:#1d4ed8;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px; }
+.ws-card {
+  background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);
+  display:flex;align-items:center;gap:16px;
+}
+.ws-card-main { flex:1; }
+.ws-card-name { font-size:16px;font-weight:700;color:#0f172a;margin-bottom:4px; }
+.ws-card-status { font-size:13px;color:#64748b;display:flex;align-items:center;gap:6px; }
+.online-dot { width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block; }
+.ws-card-img { width:80px;height:80px;border-radius:10px;overflow:hidden;background:#1e3a5f;
+  display:flex;align-items:center;justify-content:center;font-size:36px; }
+.manage-btn {
+  background:#0066ff;color:#fff;border:none;border-radius:10px;
+  padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;gap:6px;margin-top:10px;font-family:inherit;
+  transition:background .2s;
+}
+.manage-btn:hover { background:#0052cc; }
+.ws-org-card {
+  background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px;
+  display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);
+}
+.ws-org-icon { width:40px;height:40px;border-radius:10px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:18px; }
+.ws-org-info { flex:1; }
+.ws-org-name { font-size:14px;font-weight:700;color:#0f172a; }
+.ws-org-sub { font-size:12px;color:#94a3b8; }
+.ws-add-card {
+  background:#fff;border:1.5px dashed #cbd5e1;border-radius:12px;padding:28px 16px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px;cursor:pointer;
+  transition:border-color .2s;
+}
+.ws-add-card:hover { border-color:#0066ff; }
+.ws-add-plus { width:40px;height:40px;border-radius:50%;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:20px;color:#94a3b8; }
+.ws-add-title { font-size:14px;font-weight:700;color:#0f172a; }
+.ws-add-sub { font-size:12px;color:#94a3b8; }
+.ws-bottom-nav {
+  position:sticky;bottom:0;background:#fff;border-top:1px solid #e2e8f0;
+  display:flex;padding:8px 0 16px;
+}
+.ws-nav-item { flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer; }
+.ws-nav-icon { font-size:22px; }
+.ws-nav-label { font-size:10px;font-weight:600;color:#94a3b8; }
+.ws-nav-item.active .ws-nav-label { color:#0066ff; }
+
+/* ═══════════════════ HOME DASHBOARD ═══════════════════ */
+#home { background:#f1f4f8; }
+.home-header {
+  background:#fff;padding:14px 16px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid #e8edf2;
+}
+.home-menu { font-size:22px;cursor:pointer;color:#0f172a; }
+.home-title { font-size:18px;font-weight:700;color:#0f172a; }
+.home-cloud { width:36px;height:36px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:18px; }
+.connected-bar {
+  background:#eff6ff;margin:12px 16px 0;border-radius:10px;
+  padding:9px 16px;display:flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:700;color:#1d4ed8;letter-spacing:.8px;text-transform:uppercase;
+}
+.app-grid { display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px; }
+.app-card {
+  background:#fff;border-radius:16px;padding:16px;
+  display:flex;align-items:center;gap:12px;cursor:pointer;
+  box-shadow:0 1px 4px rgba(0,0,0,.06);transition:box-shadow .2s;
+}
+.app-card:hover { box-shadow:0 4px 12px rgba(0,0,0,.1); }
+.app-icon { width:40px;height:40px;border-radius:12px;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:22px; }
+.app-name { font-size:14px;font-weight:600;color:#0f172a; }
+.storage-card { background:#fff;border-radius:16px;padding:20px 16px;margin:0 16px 16px;box-shadow:0 1px 4px rgba(0,0,0,.06); }
+.storage-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:14px; }
+.storage-title { font-size:16px;font-weight:700;color:#0f172a; }
+.storage-used { font-size:13px;font-weight:600;color:#64748b; }
+.storage-bar { height:10px;border-radius:10px;background:#f1f5f9;overflow:hidden;display:flex;margin-bottom:14px; }
+.bar-docs { background:#3b82f6;width:42%; }
+.bar-photos { background:#a855f7;width:30%; }
+.bar-videos { background:#f97316;width:24%; }
+.storage-legend { display:flex;gap:20px; }
+.legend-item { display:flex;flex-direction:column;gap:2px; }
+.legend-dot { width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px; }
+.legend-label { font-size:11px;font-weight:600;color:#94a3b8;letter-spacing:.8px;text-transform:uppercase; }
+.legend-val { font-size:15px;font-weight:700;color:#0f172a; }
+.recent-header { display:flex;align-items:center;justify-content:space-between;padding:4px 16px 12px; }
+.recent-title { font-size:16px;font-weight:700;color:#0f172a; }
+.view-all { font-size:13px;font-weight:600;color:#0066ff;cursor:pointer; }
+.file-row {
+  display:flex;align-items:center;gap:12px;padding:12px 16px;background:#fff;
+  border-bottom:1px solid #f1f5f9;cursor:pointer;
+}
+.file-row:hover { background:#f8fafc; }
+.file-icon { width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px; }
+.file-info { flex:1; }
+.file-name { font-size:14px;font-weight:600;color:#0f172a; }
+.file-meta { font-size:12px;color:#94a3b8;margin-top:2px; }
+.file-more { font-size:18px;color:#cbd5e1;cursor:pointer; }
+.home-bottom-nav {
+  position:sticky;bottom:0;background:#fff;border-top:1px solid #e2e8f0;
+  display:flex;padding:8px 0 16px;
+}
+
+/* ═══════════════════ QUPILOT ═══════════════════ */
+#qupilot { background:#0d1117; color:#fff; }
+.qp-header {
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.qp-menu { font-size:20px;cursor:pointer;color:#fff; }
+.qp-title { font-size:17px;font-weight:700;color:#fff; }
+.qp-settings { font-size:20px;cursor:pointer;color:#94a3b8; }
+
+/* Welcome state */
+.qp-welcome {
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 24px;text-align:center;
+}
+.qp-avatar {
+  width:96px;height:96px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%, #4f6ef7, #1a2ad4);
+  box-shadow:0 0 40px rgba(79,110,247,0.4);
+  display:flex;align-items:center;justify-content:center;font-size:44px;
+  margin-bottom:24px;
+}
+.qp-hi { font-size:26px;font-weight:800;color:#fff;margin-bottom:10px; }
+.qp-sub { font-size:14px;color:#94a3b8;line-height:1.6;margin-bottom:32px; }
+.qp-try-label { font-size:11px;font-weight:600;color:#64748b;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px; }
+.qp-chips { display:flex;flex-direction:column;gap:10px;width:100%; }
+.qp-chip {
+  background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);
+  border-radius:24px;padding:12px 18px;
+  display:flex;align-items:center;gap:10px;
+  cursor:pointer;transition:background .2s;font-size:14px;color:#e2e8f0;text-align:left;
+}
+.qp-chip:hover { background:rgba(79,110,247,0.15);border-color:rgba(79,110,247,0.4); }
+.qp-chip-icon { font-size:16px;flex-shrink:0; }
+
+/* Chat state */
+.qp-chat-wrap { flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px; }
+.msg-row { display:flex;align-items:flex-end;gap:8px; }
+.msg-row.user { flex-direction:row-reverse; }
+.msg-avatar { width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px; }
+.msg-avatar.bot { background:linear-gradient(135deg,#4f6ef7,#7c3aed); }
+.msg-avatar.user-av { background:linear-gradient(135deg,#f97316,#ec4899); }
+.bubble {
+  max-width:72%;padding:11px 15px;border-radius:18px;font-size:14px;line-height:1.55;
+}
+.bubble.bot { background:rgba(255,255,255,0.08);color:#e2e8f0;border-radius:4px 18px 18px 18px; }
+.bubble.user { background:#4f6ef7;color:#fff;border-radius:18px 4px 18px 18px; }
+.bubble .result-grid { display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px; }
+.result-thumb { aspect-ratio:1;border-radius:8px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:24px; }
+.msg-label { font-size:10px;color:#475569;margin-bottom:4px;padding:0 4px; }
+.typing { display:flex;gap:4px;align-items:center;padding:4px 0; }
+.typing span { width:7px;height:7px;border-radius:50%;background:#4f6ef7;animation:bounce .9s infinite; }
+.typing span:nth-child(2){animation-delay:.15s;}
+.typing span:nth-child(3){animation-delay:.3s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-6px);}}
+
+/* Input bar */
+.qp-input-bar {
+  padding:10px 16px 20px;background:#0d1117;
+  border-top:1px solid rgba(255,255,255,0.08);
+  display:flex;align-items:center;gap:10px;
+}
+.qp-input {
+  flex:1;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);
+  border-radius:24px;padding:12px 18px;font-size:14px;color:#e2e8f0;
+  outline:none;font-family:inherit;transition:border-color .2s;
+}
+.qp-input::placeholder{color:#475569;}
+.qp-input:focus{border-color:rgba(79,110,247,0.5);}
+.qp-send {
+  width:40px;height:40px;border-radius:50%;background:#4f6ef7;border:none;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:background .2s;
+}
+.qp-send:hover{background:#3a5ce6;}
+.qp-bottom-nav {
+  display:flex;background:#0d1117;border-top:1px solid rgba(255,255,255,0.08);padding:8px 0 16px;
+}
+.qp-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;}
+.qp-nav-icon{font-size:20px;}
+.qp-nav-label{font-size:10px;font-weight:600;color:#475569;}
+.qp-nav-item.active .qp-nav-label{color:#4f6ef7;}
+.home-nav-item { flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer; }
+.home-nav-icon { font-size:20px; }
+.home-nav-label { font-size:10px;font-weight:600;color:#94a3b8; }
+.home-nav-item.active .home-nav-label { color:#0066ff; }
+
+/* ═══════════════════ TOKYO RESULTS ═══════════════════ */
+#tokyo-results { background:#0d1117; color:#fff; overflow-y:auto; }
+.tr-header {
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.08);
+  position:sticky;top:0;background:#0d1117;z-index:10;
+}
+.tr-back { font-size:20px;cursor:pointer;color:#fff;border:none;background:none; }
+.tr-title { font-size:17px;font-weight:700;color:#fff;flex:1; }
+.tr-count { font-size:12px;color:#4f6ef7;font-weight:600; }
+.tr-filters { display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none; }
+.tr-filters::-webkit-scrollbar { display:none; }
+.tr-filter {
+  flex-shrink:0;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;
+  border:1px solid rgba(255,255,255,0.12);color:#94a3b8;cursor:pointer;background:transparent;
+  transition:all .2s;font-family:inherit;
+}
+.tr-filter.active { background:#4f6ef7;border-color:#4f6ef7;color:#fff; }
+.tr-section-label {
+  font-size:10px;font-weight:700;color:#475569;letter-spacing:1.5px;
+  text-transform:uppercase;padding:4px 16px 8px;
+}
+.tr-grid { display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;padding:0 0 16px; }
+.tr-photo {
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  font-size:28px;cursor:pointer;position:relative;overflow:hidden;
+  transition:opacity .2s;
+}
+.tr-photo:hover { opacity:.85; }
+.tr-photo.tall { grid-row:span 2; aspect-ratio:unset; }
+.tr-photo .tr-photo-label {
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(transparent,rgba(0,0,0,0.6));
+  padding:12px 6px 5px;font-size:9px;color:rgba(255,255,255,0.8);font-weight:500;
+}
+.tr-ai-tag {
+  position:absolute;top:5px;left:5px;
+  background:rgba(79,110,247,0.85);border-radius:4px;padding:2px 5px;
+  font-size:8px;font-weight:700;color:#fff;letter-spacing:.5px;
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ SCREEN 1: LOGIN ═══ -->
+<div class="screen active" id="login">
+  <div class="login-nav">
+    <svg width="10" height="18" viewBox="0 0 10 18" fill="none">
+      <path d="M9 1L1 9l8 8" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="login-main">
+    <div class="logo"><span>Q</span></div>
+    <div class="heading">QNAP Account</div>
+    <div class="form">
+      <div>
+        <div class="field-label">Email</div>
+        <div class="field-wrap">
+          <input id="email" class="field-input" type="email" placeholder="Enter your email" oninput="checkLogin()" autocomplete="off"/>
+        </div>
+      </div>
+      <div>
+        <div class="field-label">Password</div>
+        <div class="field-wrap">
+          <input id="password" class="field-input pw" type="password" placeholder="Enter your password" oninput="checkLogin()" autocomplete="off"/>
+          <button class="eye-btn" onclick="togglePw()" type="button">
+            <svg width="22" height="15" viewBox="0 0 22 15" fill="none">
+              <ellipse cx="11" cy="7.5" rx="10" ry="6.5" stroke="#64748b" stroke-width="1.5"/>
+              <circle cx="11" cy="7.5" r="3" stroke="#64748b" stroke-width="1.5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="remember-row">
+        <div class="toggle-row" onclick="toggleRemember()">
+          <div class="toggle" id="rememberToggle"><div class="toggle-thumb"></div></div>
+          <span class="remember-label">Remember me</span>
+        </div>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="1" y="1" width="18" height="18" rx="4" stroke="#0066ff" stroke-width="1.5"/>
+          <path d="M7 8v-.5M13 8v-.5" stroke="#0066ff" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M7.5 12.5c.5.8 1.5 1.5 2.5 1.5s2-.7 2.5-1.5" stroke="#0066ff" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <button class="signin-btn" id="signinBtn" disabled onclick="goTo('workspace')">Sign In</button>
+      <div class="forgot">Forgot password?</div>
+      <div class="divider"><div class="div-line"></div><span class="div-text">or</span><div class="div-line"></div></div>
+      <div class="social-btns">
+        <button class="social-btn">
+          <svg width="20" height="20" viewBox="0 0 20 20"><path d="M19.6 10.23c0-.68-.06-1.36-.18-2H10v3.8h5.4a4.6 4.6 0 01-2 3.02v2.5h3.22c1.89-1.74 2.98-4.3 2.98-7.32z" fill="#4285F4"/><path d="M10 20c2.7 0 4.97-.9 6.62-2.44l-3.22-2.5c-.9.6-2.04.95-3.4.95-2.6 0-4.8-1.76-5.6-4.13H1.08v2.58A9.99 9.99 0 0010 20z" fill="#34A853"/><path d="M4.4 11.88A6.02 6.02 0 014.08 10c0-.65.11-1.29.32-1.88V5.54H1.08A10 10 0 000 10c0 1.61.38 3.14 1.08 4.46l3.32-2.58z" fill="#FBBC05"/><path d="M10 3.96c1.47 0 2.8.5 3.84 1.5l2.87-2.87C14.96.9 12.7 0 10 0A9.99 9.99 0 001.08 5.54l3.32 2.58C5.2 5.72 7.4 3.96 10 3.96z" fill="#EA4335"/></svg>
+          Continue with Google
+        </button>
+        <button class="social-btn">
+          <svg width="14" height="17" viewBox="0 0 14 17" fill="none"><path d="M13.17 12.93c-.28.64-.6 1.23-.99 1.77-.52.74-.95 1.25-1.28 1.53-.51.47-1.06.71-1.65.72-.42 0-.93-.12-1.52-.36-.59-.24-1.14-.36-1.64-.36-.52 0-1.08.12-1.68.36-.6.24-1.08.37-1.46.38-.56.02-1.13-.23-1.69-.74-.36-.3-.81-.83-1.35-1.58A11.3 11.3 0 0 1 .5 10.8 10.4 10.4 0 0 1 0 7.94c0-1.07.23-2 .69-2.77A4.06 4.06 0 0 1 2.15 3.7a4 4 0 0 1 2.01-.57c.44 0 1.02.14 1.74.4.72.27 1.18.4 1.38.4.15 0 .67-.16 1.54-.47.83-.29 1.52-.41 2.1-.36 1.55.12 2.72.73 3.49 1.82-1.38.84-2.06 2.02-2.05 3.53.01 1.18.44 2.16 1.28 2.93.38.36.8.64 1.28.83-.1.3-.21.59-.35.9zM10.06.35c0 .92-.34 1.78-1 2.57-.8.94-1.77 1.48-2.82 1.4a2.84 2.84 0 0 1-.02-.35c0-.89.39-1.84 1.07-2.61.34-.39.77-.71 1.3-.97.52-.25 1.02-.4 1.48-.41.01.12.02.25.02.37z" fill="#000"/></svg>
+          Continue with Apple
+        </button>
+      </div>
+      <div class="footer-txt">Don't have an account? <a href="#">Sign Up</a></div>
+    </div>
+  </div>
+  <div class="bottom-bar"></div>
+</div>
+
+<!-- ═══ SCREEN 2: WORKSPACE ═══ -->
+<div class="screen" id="workspace">
+  <div class="ws-header">
+    <div class="ws-avatar">
+      <div style="width:44px;height:44px;background:linear-gradient(135deg,#3b82f6,#7c3aed);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;">D</div>
+    </div>
+    <div class="ws-user-info">
+      <div class="ws-welcome">Welcome back,</div>
+      <div class="ws-name">Dayce Lu</div>
+    </div>
+    <div class="ws-icons">
+      <button class="ws-icon-btn">🔍</button>
+      <button class="ws-icon-btn" style="position:relative;">
+        🔔
+        <span style="position:absolute;top:4px;right:4px;width:8px;height:8px;background:#0066ff;border-radius:50%;border:1.5px solid #fff;"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="ws-body">
+    <div class="ws-title">Select Your Workspace</div>
+    <div class="ws-tabs">
+      <div class="ws-tab active">NAS Devices</div>
+      <div class="ws-tab">Cloud Storage</div>
+    </div>
+
+    <!-- Personal -->
+    <div class="ws-section-label">
+      PERSONAL
+      <span class="ws-badge">1 ACTIVE</span>
+    </div>
+    <div class="ws-card">
+      <div class="ws-card-main">
+        <div class="ws-card-name">Home-NAS-874</div>
+        <div class="ws-card-status"><span class="online-dot"></span>Online · 2.4TB / 4TB</div>
+        <button class="manage-btn" onclick="goTo('home')">Manage ›</button>
+      </div>
+      <div class="ws-card-img">🖥️</div>
+    </div>
+
+    <!-- Organization -->
+    <div class="ws-section-label" style="margin-top:8px;">
+      ORGANIZATION
+      <span style="font-size:11px;font-weight:600;color:#94a3b8;">2 DEVICES</span>
+    </div>
+    <div class="ws-org-card">
+      <div class="ws-org-icon">🗄️</div>
+      <div class="ws-org-info">
+        <div class="ws-org-name">HQ-Storage-Server</div>
+        <div class="ws-org-sub">Enterprise Cloud · 48.5TB / 120TB</div>
+      </div>
+      <span style="font-size:20px;color:#cbd5e1;cursor:pointer;">⋮</span>
+    </div>
+    <div class="ws-org-card">
+      <div class="ws-org-icon" style="background:#fff7ed;">🔄</div>
+      <div class="ws-org-info">
+        <div class="ws-org-name">Backup-Node-02</div>
+        <div class="ws-org-sub">Local Mirror · 1.2TB / 8TB</div>
+      </div>
+      <span style="font-size:20px;color:#cbd5e1;cursor:pointer;">⋮</span>
+    </div>
+
+    <div class="ws-add-card">
+      <div class="ws-add-plus">+</div>
+      <div class="ws-add-title">Add New Device</div>
+      <div class="ws-add-sub">Connect a new NAS or Cloud account</div>
+    </div>
+  </div>
+
+  <div style="flex:1;"></div>
+  <div class="ws-bottom-nav">
+    <div class="ws-nav-item active">
+      <div class="ws-nav-icon">⊞</div>
+      <div class="ws-nav-label" style="color:#0066ff;">Workspace</div>
+    </div>
+    <div class="ws-nav-item">
+      <div class="ws-nav-icon">📁</div>
+      <div class="ws-nav-label">Files</div>
+    </div>
+    <div class="ws-nav-item">
+      <div class="ws-nav-icon">🕐</div>
+      <div class="ws-nav-label">Activity</div>
+    </div>
+    <div class="ws-nav-item">
+      <div class="ws-nav-icon">⚙️</div>
+      <div class="ws-nav-label">Settings</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 3: HOME DASHBOARD ═══ -->
+<div class="screen" id="home">
+  <div class="home-header">
+    <div class="home-menu" onclick="goTo('workspace')" style="cursor:pointer;">☰</div>
+    <div class="home-title">Home-NAS-874</div>
+    <div class="home-cloud">☁️</div>
+  </div>
+
+  <div class="connected-bar">
+    <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;"></span>
+    HOME NAS CONNECTED
+  </div>
+
+  <div class="app-grid">
+    <div class="app-card" onclick="goTo('qupilot')" style="cursor:pointer;">
+      <div class="app-icon">🧭</div>
+      <div class="app-name">QuPilot</div>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">📷</div>
+      <div class="app-name">Scan</div>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">🛡️</div>
+      <div class="app-name">Authenticator</div>
+    </div>
+    <div class="app-card">
+      <div class="app-icon">⚙️</div>
+      <div class="app-name">Qmanager</div>
+    </div>
+  </div>
+
+  <div class="storage-card">
+    <div class="storage-header">
+      <div class="storage-title">Storage</div>
+      <div class="storage-used">1.2 TB / 4 TB</div>
+    </div>
+    <div class="storage-bar">
+      <div class="bar-docs"></div>
+      <div class="bar-photos"></div>
+      <div class="bar-videos"></div>
+    </div>
+    <div class="storage-legend">
+      <div class="legend-item">
+        <div class="legend-label"><span class="legend-dot" style="background:#3b82f6;"></span>Documents</div>
+        <div class="legend-val">420 GB</div>
+      </div>
+      <div class="legend-item">
+        <div class="legend-label"><span class="legend-dot" style="background:#a855f7;"></span>Photos</div>
+        <div class="legend-val">300 GB</div>
+      </div>
+      <div class="legend-item">
+        <div class="legend-label"><span class="legend-dot" style="background:#f97316;"></span>Videos</div>
+        <div class="legend-val">240 GB</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="recent-header">
+    <div class="recent-title">Recent Files</div>
+    <div class="view-all">View All</div>
+  </div>
+  <div class="file-row">
+    <div class="file-icon" style="background:#eff6ff;">📄</div>
+    <div class="file-info"><div class="file-name">Project_Report.docx</div><div class="file-meta">2.4 MB · 15 mins ago</div></div>
+    <div class="file-more">⋮</div>
+  </div>
+  <div class="file-row">
+    <div class="file-icon" style="background:#f0fdf4;">📊</div>
+    <div class="file-info"><div class="file-name">Budget_2024.xlsx</div><div class="file-meta">1.1 MB · 2 hours ago</div></div>
+    <div class="file-more">⋮</div>
+  </div>
+  <div class="file-row">
+    <div class="file-icon" style="background:#fff7ed;">📋</div>
+    <div class="file-info"><div class="file-name">Presentation_Final.pptx</div><div class="file-meta">8.7 MB · 5 hours ago</div></div>
+    <div class="file-more">⋮</div>
+  </div>
+  <div class="file-row">
+    <div class="file-icon" style="background:#fdf4ff;">🖼️</div>
+    <div class="file-info"><div class="file-name">Holiday_Photo.png</div><div class="file-meta">4.2 MB · Yesterday</div></div>
+    <div class="file-more">⋮</div>
+  </div>
+  <div class="file-row">
+    <div class="file-icon" style="background:#fefce8;">📦</div>
+    <div class="file-info"><div class="file-name">Archive_Logs.zip</div><div class="file-meta">125 MB · Yesterday</div></div>
+    <div class="file-more">⋮</div>
+  </div>
+
+  <div style="flex:1;min-height:16px;"></div>
+  <div class="home-bottom-nav">
+    <div class="home-nav-item active">
+      <div class="home-nav-icon">🏠</div>
+      <div class="home-nav-label" style="color:#0066ff;">Home</div>
+    </div>
+    <div class="home-nav-item">
+      <div class="home-nav-icon">📁</div>
+      <div class="home-nav-label">Files</div>
+    </div>
+    <div class="home-nav-item">
+      <div class="home-nav-icon">🖼️</div>
+      <div class="home-nav-label">Photos</div>
+    </div>
+    <div class="home-nav-item">
+      <div class="home-nav-icon">💾</div>
+      <div class="home-nav-label">Backup</div>
+    </div>
+    <div class="home-nav-item">
+      <div class="home-nav-icon">⚙️</div>
+      <div class="home-nav-label">Settings</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 4: QUPILOT ═══ -->
+<div class="screen" id="qupilot">
+  <div class="qp-header">
+    <div class="qp-menu" onclick="goTo('home')">☰</div>
+    <div class="qp-title">QuPilot</div>
+    <div class="qp-settings">⚙️</div>
+  </div>
+
+  <!-- Welcome view -->
+  <div class="qp-welcome" id="qp-welcome">
+    <div class="qp-avatar">🧭</div>
+    <div class="qp-hi">Hi! I'm QuPilot.</div>
+    <div class="qp-sub">I can help you find files, manage your NAS, or backup photos. What can I do for you?</div>
+    <div class="qp-try-label">TRY ASKING</div>
+    <div class="qp-chips">
+      <div class="qp-chip" onclick="sendMsg('Find photos in Tokyo')"><span class="qp-chip-icon">🔍</span>Find photos in Tokyo</div>
+      <div class="qp-chip" onclick="sendMsg('Find my ID &amp; Passport')"><span class="qp-chip-icon">📄</span>Find my ID &amp; Passport</div>
+      <div class="qp-chip" onclick="sendMsg('NAS Health status')"><span class="qp-chip-icon">🖥️</span>NAS Health status</div>
+    </div>
+  </div>
+
+  <!-- Chat view (hidden until first message) -->
+  <div class="qp-chat-wrap" id="qp-chat" style="display:none;"></div>
+
+  <div class="qp-input-bar">
+    <input class="qp-input" id="qp-input" placeholder="Ask QuPilot anything..." onkeydown="if(event.key==='Enter')sendMsg()"/>
+    <button class="qp-send" onclick="sendMsg()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M14 8L2 2l2.5 6L2 14l12-6z" fill="#fff"/></svg>
+    </button>
+  </div>
+
+  <div class="qp-bottom-nav">
+    <div class="qp-nav-item"><div class="qp-nav-icon">🏠</div><div class="qp-nav-label">HOME</div></div>
+    <div class="qp-nav-item"><div class="qp-nav-icon">📁</div><div class="qp-nav-label">FILES</div></div>
+    <div class="qp-nav-item"><div class="qp-nav-icon">🖼️</div><div class="qp-nav-label">PHOTOS</div></div>
+    <div class="qp-nav-item active"><div class="qp-nav-icon">🧭</div><div class="qp-nav-label" style="color:#4f6ef7;">QUPILOT</div></div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 5: TOKYO RESULTS ═══ -->
+<div class="screen" id="tokyo-results">
+  <div class="tr-header">
+    <button class="tr-back" onclick="goTo('qupilot')">‹</button>
+    <div class="tr-title">Tokyo</div>
+    <div class="tr-count">23 photos</div>
+  </div>
+
+  <div class="tr-filters">
+    <button class="tr-filter active" onclick="trFilter(this)">All</button>
+    <button class="tr-filter" onclick="trFilter(this)">Outdoor</button>
+    <button class="tr-filter" onclick="trFilter(this)">Food</button>
+    <button class="tr-filter" onclick="trFilter(this)">Architecture</button>
+    <button class="tr-filter" onclick="trFilter(this)">Night</button>
+  </div>
+
+  <div class="tr-section-label">AI MATCHED · SEMANTIC SEARCH</div>
+
+  <div class="tr-grid">
+    <!-- Row 1 -->
+    <div class="tr-photo" style="background:url('https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=400&h=400&q=80') center/cover;">
+      <div class="tr-ai-tag">AI</div>
+      <div class="tr-photo-label">Tokyo Tower</div>
+    </div>
+    <div class="tr-photo" style="background:url('https://images.unsplash.com/photo-1591051163138-e501d33d1e40?auto=format&fit=crop&w=400&h=400&q=80') center/cover;">
+      <div class="tr-ai-tag">AI</div>
+      <div class="tr-photo-label">Senso-ji</div>
+    </div>
+    <div class="tr-photo" style="background:url('https://images.unsplash.com/photo-1604557902863-1c6705d1778d?auto=format&fit=crop&w=400&h=400&q=80') center/cover;">
+      <div class="tr-photo-label">Ueno Park</div>
+    </div>
+    <!-- Row 2 -->
+    <div class="tr-photo" style="background:url('https://images.unsplash.com/photo-1557872943-16a5ac26437e?auto=format&fit=crop&w=400&h=400&q=80') center/cover;">
+      <div class="tr-photo-label">Ramen</div>
+    </div>
+    <div class="tr-photo" style="background:url('https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=400&h=400&q=80') center/cover;">
+      <div class="tr-ai-tag">AI</div>
+      <div class="tr-photo-label">Shinjuku Night</div>
+    </div>
+    <div class="tr-photo" style="background:url('https://images.unsplash.com/photo-1514337224818-9787cf717f2a?auto=format&fit=crop&w=400&h=400&q=80') center/cover;">
+      <div class="tr-photo-label">Shinkansen</div>
+    </div>
+    <!-- Row 3 -->
+    <div class="tr-photo" style="background:url('https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=400&h=400&q=80') center/cover;">
+      <div class="tr-ai-tag">AI</div>
+      <div class="tr-photo-label">Asakusa</div>
+    </div>
+    <div class="tr-photo" style="background:url('https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?auto=format&fit=crop&w=400&h=400&q=80') center/cover;">
+      <div class="tr-photo-label">Akihabara</div>
+    </div>
+    <div class="tr-photo" style="background:url('https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=400&h=400&q=80') center/cover;">
+      <div class="tr-photo-label">Tsukiji</div>
+    </div>
+    <!-- Row 4 -->
+    <div class="tr-photo" style="background:url('https://images.unsplash.com/photo-1579985081815-efd0d0729c23?auto=format&fit=crop&w=400&h=400&q=80') center/cover;">
+      <div class="tr-photo-label">Shibuya Fog</div>
+    </div>
+    <div class="tr-photo" style="background:url('https://images.unsplash.com/photo-1703342181521-bae93c2a4ce9?auto=format&fit=crop&w=400&h=400&q=80') center/cover;">
+      <div class="tr-ai-tag">AI</div>
+      <div class="tr-photo-label">Fireworks</div>
+    </div>
+    <div class="tr-photo" style="background:url('https://images.unsplash.com/photo-1524413840807-0c3cb6fa808d?auto=format&fit=crop&w=400&h=400&q=80') center/cover;">
+      <div class="tr-photo-label">Shinjuku Garden</div>
+    </div>
+  </div>
+
+  <!-- Floating action -->
+  <div style="position:sticky;bottom:0;background:linear-gradient(transparent,#0d1117 60%);padding:16px;display:flex;gap:10px;">
+    <button onclick="goTo('qupilot')" style="flex:1;height:44px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:22px;color:#e2e8f0;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">← Back to QuPilot</button>
+    <button style="flex:1;height:44px;background:#4f6ef7;border:none;border-radius:22px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Create Album</button>
+  </div>
+</div>
+
+<script>
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById(id).scrollTop = 0;
+  // Notify parent presentation to switch to Agent tab when QuPilot opens
+  if (id === 'qupilot') {
+    window.parent.postMessage({ action: 'switchTab', tab: 'agent' }, '*');
+  }
+}
+
+// Start at a specific screen via hash, e.g. app-flow.html#qupilot
+(function() {
+  const hash = window.location.hash.replace('#','');
+  if (hash && document.getElementById(hash)) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(hash).classList.add('active');
+  }
+})();
+
+function checkLogin() {
+  const e = document.getElementById('email').value.trim();
+  const p = document.getElementById('password').value;
+  const btn = document.getElementById('signinBtn');
+  const both = e.length > 0 && p.length > 0;
+  btn.disabled = !both;
+  btn.classList.toggle('on', both);
+  document.getElementById('email').classList.toggle('filled', e.length > 0);
+  document.getElementById('password').classList.toggle('filled', p.length > 0);
+}
+
+let pwVisible = false;
+function togglePw() {
+  pwVisible = !pwVisible;
+  document.getElementById('password').type = pwVisible ? 'text' : 'password';
+}
+
+// ── QuPilot chat ──
+const qpReplies = {
+  'find photos in tokyo': {
+    text: '🗼 Found 23 photos tagged "Tokyo" in QuMagie.\nShowing top results:',
+    grid: [
+      '<img src="https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=200&h=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:8px;display:block;">',
+      '<img src="https://images.unsplash.com/photo-1591051163138-e501d33d1e40?auto=format&fit=crop&w=200&h=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:8px;display:block;">',
+      '<img src="https://images.unsplash.com/photo-1604557902863-1c6705d1778d?auto=format&fit=crop&w=200&h=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:8px;display:block;">',
+      '<img src="https://images.unsplash.com/photo-1557872943-16a5ac26437e?auto=format&fit=crop&w=200&h=200&q=80" style="width:100%;height:100%;object-fit:cover;border-radius:8px;display:block;">'
+    ]
+  },
+  'find my id & passport': {
+    text: '📄 Found 3 documents matching "ID / Passport" via OCR scan:',
+    list: ['passport_scan_2023.jpg','id_card_front.jpg','visa_copy.pdf']
+  },
+  'nas health status': {
+    text: '✅ Home-NAS-874 is healthy.\n\n• CPU: 12% · Temp: 42°C\n• Storage: 1.2TB / 4TB used\n• Drive 1–4: All OK\n• Last backup: 2 hrs ago'
+  },
+  'show me anna\'s photos': {
+    text: '👩 Found 47 photos of Anna via face recognition.\nShowing recent:',
+    grid: ['🌅','🎂','🏖️','👨‍👩‍👧']
+  },
+};
+
+function sendMsg(text) {
+  const input = document.getElementById('qp-input');
+  const msg = (text || input.value).trim();
+  if (!msg) return;
+  input.value = '';
+
+  // Switch to chat view
+  document.getElementById('qp-welcome').style.display = 'none';
+  const chat = document.getElementById('qp-chat');
+  chat.style.display = 'flex';
+
+  // User bubble
+  chat.innerHTML += `
+    <div style="font-size:10px;color:#475569;text-align:right;padding:0 4px;margin-bottom:2px;">User</div>
+    <div class="msg-row user">
+      <div class="msg-avatar user-av">D</div>
+      <div class="bubble user">${msg}</div>
+    </div>`;
+
+  // Typing indicator
+  const typingId = 'typing-'+Date.now();
+  chat.innerHTML += `
+    <div class="msg-row" id="${typingId}">
+      <div class="msg-avatar bot">🧭</div>
+      <div class="bubble bot"><div class="typing"><span></span><span></span><span></span></div></div>
+    </div>`;
+  chat.scrollTop = chat.scrollHeight;
+
+  // Bot reply
+  setTimeout(() => {
+    document.getElementById(typingId)?.remove();
+    const key = msg.toLowerCase().replace(/&amp;/g,'&');
+    const reply = qpReplies[key] || { text: `Searching NAS for "${msg}"… I found some related files. Would you like to filter by date or file type?` };
+
+    let html = `
+      <div style="font-size:10px;color:#475569;padding:0 4px;margin-bottom:2px;">QuPilot AI</div>
+      <div class="msg-row">
+        <div class="msg-avatar bot">🧭</div>
+        <div class="bubble bot">${reply.text.replace(/\n/g,'<br>')}`;
+
+    if (reply.grid) {
+      const isTokyoQuery = key.includes('tokyo');
+      const clickAttr = isTokyoQuery ? `onclick="goTo('tokyo-results')" style="cursor:pointer;"` : '';
+      html += `<div class="result-grid" ${isTokyoQuery ? 'onclick="goTo(\'tokyo-results\')" style="cursor:pointer;"' : ''}>${reply.grid.map(e=>`<div class="result-thumb">${e}</div>`).join('')}</div>`;
+      if (isTokyoQuery) {
+        html += `<div onclick="goTo('tokyo-results')" style="margin-top:10px;text-align:center;font-size:12px;color:#4f6ef7;font-weight:600;cursor:pointer;padding:6px;border-radius:8px;border:1px solid rgba(79,110,247,0.3);">View all 23 photos →</div>`;
+      }
+    }
+    if (reply.list) {
+      html += `<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
+        ${reply.list.map(f=>`<div style="background:rgba(255,255,255,0.06);border-radius:8px;padding:8px 12px;font-size:12px;color:#cbd5e1;">📎 ${f}</div>`).join('')}
+      </div>`;
+    }
+    html += `</div></div>`;
+    chat.innerHTML += html;
+    chat.scrollTop = chat.scrollHeight;
+  }, 1100);
+}
+
+let rememberOn = false;
+function toggleRemember() {
+  rememberOn = !rememberOn;
+  document.getElementById('rememberToggle').classList.toggle('on', rememberOn);
+}
+
+function trFilter(el) {
+  document.querySelectorAll('.tr-filter').forEach(f => f.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>

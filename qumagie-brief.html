@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuMagie — 照片辨識：重複 vs 相似</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans TC', 'Inter', sans-serif;
+    background: linear-gradient(160deg, #0a0a1a 0%, #0d1117 60%, #0a1628 100%);
+    color: #fff;
+    min-height: 100vh;
+    padding: 44px 60px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .eyebrow {
+    display: inline-block;
+    background: rgba(139,92,246,0.15);
+    border: 1px solid rgba(139,92,246,0.3);
+    color: #a78bfa;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 { font-size: 26px; font-weight: 800; color: #fff; line-height: 1.2; }
+  .subtitle { margin-top: 6px; font-size: 13px; color: rgba(255,255,255,0.35); }
+
+  .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 2px; }
+
+  .chip {
+    font-family: 'Inter', monospace;
+    font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 7px;
+  }
+  .chip-purple { background: rgba(139,92,246,0.12); border: 1px solid rgba(139,92,246,0.25); color: #a78bfa; }
+  .chip-blue   { background: rgba(59,130,246,0.12);  border: 1px solid rgba(59,130,246,0.25);  color: #60a5fa; }
+  .chip:hover, .ticket:hover { opacity: 0.75; cursor: pointer; }
+
+  .date-label { font-size: 11px; color: rgba(255,255,255,0.2); }
+
+  /* ── Section ── */
+  .section { display: flex; flex-direction: column; gap: 12px; }
+
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.25);
+  }
+
+  .section-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.07);
+  }
+
+  /* ── Story card ── */
+  .story-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+  }
+
+  .story-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+
+  .story-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #a78bfa;
+    margin-bottom: 8px;
+  }
+
+  .story-text { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.7; }
+  .story-text strong { color: rgba(255,255,255,0.9); font-weight: 600; }
+
+  /* ── Tables ── */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+
+  .tbl thead tr { background: rgba(255,255,255,0.04); }
+
+  .tbl th {
+    padding: 9px 13px;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.28);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    white-space: nowrap;
+  }
+
+  .tbl td {
+    padding: 9px 13px;
+    color: rgba(255,255,255,0.55);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    vertical-align: top;
+    line-height: 1.6;
+  }
+
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl td:first-child { color: rgba(255,255,255,0.85); font-weight: 600; white-space: nowrap; }
+
+  .tbl-wrap {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px; font-weight: 700;
+    padding: 1px 7px; border-radius: 4px;
+    letter-spacing: 0.3px; margin-left: 5px;
+    vertical-align: middle;
+  }
+  .tag-new     { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .tag-improve { background: rgba(251,191,36,0.12); color: #fbbf24; }
+
+  .hl { color: #c4b5fd; font-weight: 600; }
+  .hl-g { color: #6ee7b7; font-weight: 600; }
+
+  .ticket {
+    display: inline-block;
+    font-family: 'Inter', monospace;
+    font-size: 10.5px; font-weight: 600;
+    padding: 1px 7px; border-radius: 5px;
+    background: rgba(139,92,246,0.1);
+    color: #a78bfa;
+    border: 1px solid rgba(139,92,246,0.2);
+    white-space: nowrap; margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  /* ── SBE Matrix ── */
+  .sbe-grid {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr 1.2fr 1.4fr 1.4fr 5rem;
+    font-size: 12px;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .sbe-header {
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.04);
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .sbe-cell {
+    padding: 8px 10px;
+    color: rgba(255,255,255,0.55);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    line-height: 1.5;
+    vertical-align: top;
+  }
+
+  .sbe-cell:nth-child(6n+1) { color: rgba(255,255,255,0.4); font-weight: 600; }
+  .sbe-last-row .sbe-cell { border-bottom: none; }
+
+  .verdict-dup  { color: #f87171; font-weight: 700; font-size: 11px; }
+  .verdict-sim  { color: #fbbf24; font-weight: 700; font-size: 11px; }
+
+  .ai-ok   { color: #34d399; font-size: 11px; }
+  .ai-warn { color: #fbbf24; font-size: 11px; }
+  .ai-no   { color: #f87171; font-size: 11px; }
+
+  /* ── Simple scenario cards ── */
+  .sc-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .sc-icon { font-size: 22px; line-height: 1; }
+
+  .sc-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .sc-body {
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.7;
+    flex: 1;
+  }
+
+  .sc-result {
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 8px 12px;
+    line-height: 1.6;
+  }
+
+  .sc-arrow {
+    color: rgba(255,255,255,0.2);
+    margin-right: 6px;
+    font-weight: 700;
+  }
+
+  /* ── (legacy kept for reference) ── */
+  .scenarios { display: flex; flex-direction: column; gap: 10px; }
+
+  .scenario {
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .scenario-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .scenario-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+
+  .n-blue   { background: rgba(59,130,246,0.2); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+  .n-purple { background: rgba(139,92,246,0.2); color: #a78bfa; border: 1px solid rgba(139,92,246,0.3); }
+  .n-green  { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+  .n-amber  { background: rgba(251,191,36,0.15); color: #fbbf24; border: 1px solid rgba(251,191,36,0.25); }
+
+  .scenario-title { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.9); }
+  .scenario-ref   { font-size: 11px; color: rgba(255,255,255,0.3); margin-left: auto; }
+
+  .scenario-body { padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+
+  .bdd-row { display: flex; gap: 10px; font-size: 12.5px; line-height: 1.6; }
+  .bdd-kw  { font-weight: 700; font-size: 11px; min-width: 40px; padding-top: 2px; color: rgba(255,255,255,0.3); letter-spacing: 0.5px; }
+  .bdd-kw.given { color: #60a5fa; }
+  .bdd-kw.when  { color: #a78bfa; }
+  .bdd-kw.and   { color: rgba(255,255,255,0.25); }
+  .bdd-kw.then  { color: #34d399; }
+  .bdd-text { color: rgba(255,255,255,0.55); }
+  .bdd-text strong { color: rgba(255,255,255,0.85); font-weight: 600; }
+  code { font-family: 'Inter', monospace; background: rgba(255,255,255,0.06); padding: 1px 5px; border-radius: 3px; font-size: 11.5px; color: #93c5fd; }
+
+  /* ── AC cards ── */
+  .ac-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  .ac-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .ac-head { display: flex; align-items: center; gap: 8px; }
+
+  .ac-num {
+    font-size: 10px; font-weight: 700;
+    background: rgba(139,92,246,0.15);
+    color: #a78bfa; padding: 2px 8px;
+    border-radius: 5px; white-space: nowrap;
+  }
+
+  .ac-title { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.85); }
+
+  .ac-row { font-size: 12px; color: rgba(255,255,255,0.45); line-height: 1.6; }
+  .ac-row span { color: rgba(255,255,255,0.25); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 2px; }
+  .ac-row strong { color: rgba(255,255,255,0.7); font-weight: 600; }
+
+  /* ── Status ── */
+  .status-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 10px;
+  }
+
+  .status-text { font-size: 13px; color: rgba(255,255,255,0.6); }
+  .status-text strong { color: #fff; font-weight: 600; display: block; }
+
+  .status-right { display: flex; align-items: center; gap: 8px; }
+
+  .badge {
+    font-size: 10px; font-weight: 700;
+    padding: 2px 9px; border-radius: 20px; letter-spacing: 0.5px;
+  }
+  .badge-done    { background: #dcfce7; color: #15803d; }
+  .badge-wip     { background: #fef9c3; color: #a16207; }
+  .badge-pending { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.4); }
+
+  /* ── Delta Banner ── */
+  .delta-banner {
+    background: rgba(251,191,36,0.05);
+    border: 1px solid rgba(251,191,36,0.2);
+    border-left: 3px solid #fbbf24;
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .delta-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #fbbf24;
+  }
+
+  .delta-items { display: flex; flex-direction: column; gap: 7px; }
+
+  .delta-item {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 12.5px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.6;
+  }
+
+  .delta-item strong { color: rgba(255,255,255,0.85); font-weight: 600; }
+
+  .delta-tag {
+    flex-shrink: 0;
+    font-size: 10px; font-weight: 700;
+    padding: 1px 8px; border-radius: 4px;
+    background: rgba(251,191,36,0.12);
+    color: #fbbf24;
+    border: 1px solid rgba(251,191,36,0.25);
+    letter-spacing: 0.3px;
+  }
+
+  .delta-tag-red {
+    flex-shrink: 0;
+    font-size: 10px; font-weight: 700;
+    padding: 1px 8px; border-radius: 4px;
+    background: rgba(248,113,113,0.1);
+    color: #f87171;
+    border: 1px solid rgba(248,113,113,0.2);
+    letter-spacing: 0.3px;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    font-size: 11px; color: rgba(255,255,255,0.18);
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div>
+    <div class="eyebrow">QuMagie · PM Brief</div>
+    <h1>照片辨識：重複 vs 相似</h1>
+    <div class="subtitle">QTSQMAGI-7081 · 辨識準則重定義 · 刪除規則 · 競品分析</div>
+  </div>
+  <div class="header-right">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+      <span class="chip chip-purple">QTSQMAGI-7081</span>
+      <span class="chip chip-purple">QTSQMAGI-7084</span>
+      <span class="chip chip-blue">QTSQMAGI-7088</span>
+    </div>
+    <div class="date-label">2026.03</div>
+  </div>
+</div>
+
+<!-- Story -->
+<div class="section">
+  <div class="section-heading">Story</div>
+  <div class="story-grid">
+    <div class="story-item">
+      <div class="story-label">角色</div>
+      <div class="story-text">作為一名 <strong>QuMagie 使用者</strong></div>
+    </div>
+    <div class="story-item">
+      <div class="story-label">目標</div>
+      <div class="story-text">我希望系統能以<strong>肉眼感知</strong>為基準，自動區分「重複照片」與「相似照片」，分流到不同頁面，並提供<strong>批次刪除</strong>讓我快速清理冗餘檔案。</div>
+    </div>
+    <div class="story-item">
+      <div class="story-label">價值</div>
+      <div class="story-text">可以快速刪除本質等效的冗餘檔案（備份/格式/解析度差異），<strong>同時保留具內容差異的相似照片，降低誤刪風險</strong>。</div>
+    </div>
+  </div>
+</div>
+
+<!-- Delta Banner -->
+<div class="delta-banner">
+  <div class="delta-title">&#9650; 本版與上一版的差異</div>
+  <div class="delta-items">
+    <div class="delta-item">
+      <span class="delta-tag-red">舊版問題</span>
+      <span>上一版判定標準模糊，導致大量「看起來一樣」的照片落在相似頁面；刪除規則不直覺，未達到預期效果</span>
+    </div>
+    <div class="delta-item">
+      <span class="delta-tag">重新定義</span>
+      <span>重複 vs 相似判定標準改以<strong>肉眼感知</strong>為主（視覺等效 → 重複；語義差異 → 相似），而非依賴底層 Binary 比對</span>
+    </div>
+    <div class="delta-item">
+      <span class="delta-tag">重新定義</span>
+      <span>批次刪除規則移除「路徑最短/最長」，改為<strong>最新 / 最舊 / 檔案最大 / AI 智慧選取</strong>四種直覺規則</span>
+    </div>
+  </div>
+</div>
+
+<!-- Requirement -->
+<div class="section">
+  <div class="section-heading">Requirement — 判定準則範疇</div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>範疇 (Scope)</th>
+          <th>What we have（現狀）</th>
+          <th>What we want（目標）</th>
+          <th>核心價值</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- 判定準則：總則 -->
+        <tr style="background:rgba(139,92,246,0.07);">
+          <td rowspan="8" style="color:#a78bfa;font-weight:700;vertical-align:middle;text-align:center;border-right:2px solid rgba(139,92,246,0.2);white-space:normal;font-size:13px;letter-spacing:0.5px;">判定<br>準則</td>
+          <td style="color:#a78bfa;font-weight:700;">總則</td>
+          <td>僅 Binary 完全相同才判定為「重複」；其餘微小差異一律歸「相似」</td>
+          <td>視覺內容「等效」即視為<span class="hl">重複</span>；只有產生「語義或動作差異」才算<span class="verdict-sim">相似</span></td>
+          <td>簡化決策：不想要兩張看起來一樣的構圖，無論底層是否相同</td>
+        </tr>
+        <tr style="background:rgba(139,92,246,0.04);">
+          <td style="color:rgba(255,255,255,0.5);font-weight:600;">解析度與格式<br><span style="font-weight:400;color:#9ca3af;font-size:11px;">含 RAW / HEIF / JPG</span></td>
+          <td>不同解析度 (4K vs 720p) 或跨格式 (RAW vs JPG) 被視為「相似」</td>
+          <td>強制視為<span class="hl">重複</span>。系統自動比對畫質，建議保留最高品質版本</td>
+          <td>消除因轉檔或縮圖產生的無謂空間占用</td>
+        </tr>
+        <tr>
+          <td style="color:rgba(255,255,255,0.5);font-weight:600;">濾鏡與修圖</td>
+          <td>只要套用濾鏡（色彩數據改變）一律視為「相似」</td>
+          <td>輕微調色（相似度 &gt; 98%）視為<span class="hl">重複</span>；劇烈改變（黑白、藝術特效）視為<span class="verdict-sim">相似</span></td>
+          <td>避免相簿被同張照片的不同色調版本淹沒</td>
+        </tr>
+        <tr>
+          <td style="color:rgba(255,255,255,0.5);font-weight:600;">連拍處理</td>
+          <td>所有連拍照片均歸類為「相似」</td>
+          <td>無位移連拍（像素變化 &lt; 2%）視為<span class="hl">重複</span>；偵測到人臉語義差異（眨眼）強制歸<span class="verdict-sim">相似</span><br><span style="display:inline-block;margin-top:4px;font-size:10px;font-weight:700;padding:1px 8px;border-radius:4px;background:rgba(251,191,36,0.1);color:#fbbf24;border:1px solid rgba(251,191,36,0.25);">⚠ 待確認是否加上智慧開關</span></td>
+          <td>快速過濾廢片，同時保護表情瞬間</td>
+        </tr>
+        <tr>
+          <td style="color:rgba(255,255,255,0.5);font-weight:600;">中繼資料 (Metadata)</td>
+          <td>修改過日期/GPS/標籤後可能被視為不同照片</td>
+          <td>忽略 EXIF 差異，以像素內容為主；自動保留 EXIF 較完整的版本</td>
+          <td>解決因通訊軟體下載導致 EXIF 被抹除而產生的冗餘</td>
+        </tr>
+        <tr>
+          <td style="color:rgba(255,255,255,0.5);font-weight:600;">Live Photo</td>
+          <td>Live Photo 與靜態 JPG 被視為不同照片</td>
+          <td>縮圖視覺等效時視為<span class="hl">重複</span>；刪除時自動連同 MOV 一起刪除</td>
+          <td>避免動態照片刪了靜態版本卻留下孤立的 MOV 檔</td>
+        </tr>
+        <tr>
+          <td style="color:rgba(255,255,255,0.5);font-weight:600;">旋轉角度</td>
+          <td>旋轉後的照片被視為不同照片</td>
+          <td>旋轉 90°/180°/270° 後內容一致，視為<span class="hl">重複</span>（AI 可行性待確認）</td>
+          <td>消除因拍攝角度或不同 App 匯出導致的方向差異冗餘</td>
+        </tr>
+        <tr>
+          <td style="color:rgba(255,255,255,0.5);font-weight:600;">浮水印</td>
+          <td>含浮水印的照片被視為不同照片</td>
+          <td>極輕浮水印（相似度 &gt; 98%）視為<span class="hl">重複</span>；大面積浮水印視為<span class="verdict-sim">相似</span></td>
+          <td>避免同張照片因加了小浮水印就判定為相似</td>
+        </tr>
+        <!-- 刪除功能：獨立 Requirement -->
+        <tr style="border-top:2px solid rgba(255,255,255,0.08);">
+          <td>刪除功能<br><span style="font-weight:400;color:#9ca3af;font-size:11px;">後續 Requirement</span></td>
+          <td>重複照片僅有部分規則；相似照片無批次刪除 <span class="ticket">QTSQMAGI-2797</span></td>
+          <td>統一提供一般規則（最新/最舊/最大）與 AI 智慧選取兩種批次刪除模式 <span class="ticket">QTSQMAGI-7084</span></td>
+          <td>清理效率與安全性兼顧</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- Scenarios -->
+<div class="section">
+  <div class="section-heading">Scenarios 場景描述</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+
+    <div class="sc-card">
+      <div class="sc-icon">📱</div>
+      <div class="sc-title">跨平台同步壓縮</div>
+      <div class="sc-body">使用者在 Google Photos 有一張壓縮的 1080p，NAS 裡有同一張的 4K 原圖。兩張肉眼看起來完全一樣。</div>
+      <div class="sc-result">
+        <span class="sc-arrow">→</span>系統判為<span class="verdict-dup">重複</span>，建議刪除畫質較低版本
+      </div>
+    </div>
+
+    <div class="sc-card">
+      <div class="sc-icon">📷</div>
+      <div class="sc-title">連拍廢片 vs 表情瞬間</div>
+      <div class="sc-body">10 張連拍中，3 張幾乎像素相同（沒有位移），2 張有人物眨眼，其餘 5 張有正常動態。</div>
+      <div class="sc-result">
+        <span class="sc-arrow">→</span>3 張廢片判為<span class="verdict-dup">重複</span>；眨眼的 2 張判為<span class="verdict-sim">相似</span>（不自動刪除）
+      </div>
+    </div>
+
+    <div class="sc-card">
+      <div class="sc-icon">💬</div>
+      <div class="sc-title">通訊軟體傳輸後 EXIF 遺失</div>
+      <div class="sc-body">同一張照片，一份有完整 GPS 與拍攝日期，另一份因 LINE 傳輸導致 EXIF 被抹除、日期變成今天。</div>
+      <div class="sc-result">
+        <span class="sc-arrow">→</span>忽略 EXIF 差異，判為<span class="verdict-dup">重複</span>，保留資訊完整的版本
+      </div>
+    </div>
+
+    <div class="sc-card">
+      <div class="sc-icon">🎨</div>
+      <div class="sc-title">微調色 vs 藝術濾鏡</div>
+      <div class="sc-body">同一張原圖有三個版本：原圖、拉高 5% 亮度的版本（幾乎看不出差異），以及套用梵谷風格藝術濾鏡的版本（看起來完全不同）。</div>
+      <div class="sc-result">
+        <span class="sc-arrow">→</span>微調亮度版判為<span class="verdict-dup">重複</span>；藝術濾鏡版判為<span class="verdict-sim">相似</span>，不建議刪除
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 刪除功能細節 -->
+<div class="section">
+  <div class="section-heading">刪除功能細節 <span class="ticket">QTSQMAGI-7084</span></div>
+
+  <!-- 刪除規則 + 操作層級 -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr><th colspan="3">刪除規則</th></tr>
+          <tr><th>規則</th><th>定義</th><th>使用者心聲</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>保留最新</td>
+            <td>保留建立日期最新的版本，刪除其餘</td>
+            <td style="color:#6ee7b7;">「留最新的」</td>
+          </tr>
+          <tr>
+            <td>保留最舊</td>
+            <td>保留建立日期最早的版本，刪除其餘</td>
+            <td style="color:#6ee7b7;">「留原圖」</td>
+          </tr>
+          <tr>
+            <td>保留檔案最大</td>
+            <td>保留檔案大小最大的版本（RAW &gt; JPG，解析度越高越大）</td>
+            <td style="color:#6ee7b7;">「留畫質最好的」</td>
+          </tr>
+          <tr>
+            <td style="color:#a78bfa;">AI 智慧選取</td>
+            <td>AI 綜合評估解析度、品質、EXIF 完整度、對焦、曝光、人臉語義（排除眨眼/模糊）。用戶可覆寫。</td>
+            <td style="color:#a78bfa;">「AI 幫我挑」</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead>
+          <tr><th colspan="3">操作層級</th></tr>
+          <tr><th>層級</th><th>作用範圍</th><th>行為</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Global（全域）</td>
+            <td>套用至頁面上所有組別</td>
+            <td>選擇一個規則，系統對所有組別統一預選「保留」與「刪除」對象</td>
+          </tr>
+          <tr>
+            <td>分組</td>
+            <td>僅作用於單一組別</td>
+            <td>可對個別組別選擇不同規則，或手動指定保留對象</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- 競品行為分析 -->
+<div class="section">
+  <div class="section-heading">競品行為分析 <span class="ticket">QTSQMAGI-6016</span></div>
+
+  <!-- 截圖 -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;overflow:hidden;">
+      <div style="padding:10px 14px;font-size:11px;font-weight:700;color:#9ca3af;letter-spacing:.05em;border-bottom:1px solid rgba(255,255,255,0.06);">① 入口 — 相冊（綠聯 UGREEN）工具頁面</div>
+      <img src="./image-2025-09-15-17-20-04-618.png" style="width:100%;display:block;">
+    </div>
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;overflow:hidden;">
+      <div style="padding:10px 14px;font-size:11px;font-weight:700;color:#9ca3af;letter-spacing:.05em;border-bottom:1px solid rgba(255,255,255,0.06);">② 結構 — 極空間（ZSpace）側欄與任務頁面</div>
+      <img src="./image-2025-09-15-17-41-48-080.png" style="width:100%;display:block;">
+    </div>
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;overflow:hidden;">
+      <div style="padding:10px 14px;font-size:11px;font-weight:700;color:#9ca3af;letter-spacing:.05em;border-bottom:1px solid rgba(255,255,255,0.06);">③ 分頁 — 極空間（ZSpace）重複 vs 相似</div>
+      <img src="./image-2025-09-15-18-41-31-276.png" style="width:100%;display:block;">
+    </div>
+    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;overflow:hidden;">
+      <div style="padding:10px 14px;font-size:11px;font-weight:700;color:#9ca3af;letter-spacing:.05em;border-bottom:1px solid rgba(255,255,255,0.06);">④ 規則 — 相冊（綠聯 UGREEN）批次選取</div>
+      <img src="./image-2025-09-16-10-23-51-490.png" style="width:100%;display:block;">
+    </div>
+  </div>
+
+  <!-- 比較表 -->
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>行為維度</th>
+          <th>競品現況<br><span style="font-weight:400;font-size:11px;color:#9ca3af;">綠聯相冊 / 極空間</span></th>
+          <th>QuMagie 目標方向</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>重複 / 相似 分頁</td>
+          <td style="color:#6ee7b7;">✅ 各自獨立頁面</td>
+          <td style="color:#6ee7b7;">✅ 同</td>
+        </tr>
+        <tr>
+          <td>重複照片定義</td>
+          <td>內容完全相同，檔名/路徑不同</td>
+          <td style="color:#a78bfa;">視覺等效（肉眼感知），不限 Binary Match</td>
+        </tr>
+        <tr>
+          <td>相似照片定義</td>
+          <td>內容不同（包含不同解析度、構圖差異）</td>
+          <td style="color:#a78bfa;">語義 / 動作差異才算相似（更精準分流）</td>
+        </tr>
+        <tr>
+          <td>批次刪除規則（重複）</td>
+          <td>保留最新 / 最舊 / 名稱最長 / 名稱最短</td>
+          <td style="color:#a78bfa;">保留最新 / 最舊 / 檔案最大 + AI 智慧選取</td>
+        </tr>
+        <tr>
+          <td>批次刪除規則（相似）</td>
+          <td style="color:#f87171;">❌ 無</td>
+          <td style="color:#a78bfa;">✅ 新增，規則同重複照片</td>
+        </tr>
+        <tr>
+          <td>AI 智慧選取</td>
+          <td style="color:#f87171;">❌ 無</td>
+          <td style="color:#a78bfa;">✅ 差異化功能</td>
+        </tr>
+        <tr>
+          <td>操作層級</td>
+          <td>Global 統一套用</td>
+          <td style="color:#a78bfa;">Global + 分組各自設定</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <span>QuMagie · 照片辨識：重複 vs 相似 · PM Brief · 2026.03</span>
+  <span>QTSQMAGI-7081 · 7084 · 7088</span>
+</div>
+
+<script>
+  const BASE = 'https://qnap-jira.qnap.com.tw/browse/';
+  document.querySelectorAll('.ticket, .chip').forEach(el => {
+    const key = el.textContent.trim();
+    if (/^[A-Z][A-Z0-9]+-\d+$/.test(key)) {
+      const a = document.createElement('a');
+      a.href = BASE + key;
+      a.target = '_blank';
+      a.style.cssText = 'text-decoration:none; color:inherit;';
+      el.parentNode.insertBefore(a, el);
+      a.appendChild(el);
+    }
+  });
+</script>
+</body>
+</html>

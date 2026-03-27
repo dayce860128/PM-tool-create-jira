@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390">
+<title>QuMagie Flow</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system,'SF Pro Display',BlinkMacSystemFont,'Inter',sans-serif;
+  background:#fff; width:390px; overflow-x:hidden;
+}
+.screen { display:none; flex-direction:column; min-height:100vh; animation:fadeIn 0.22s ease; }
+.screen.active { display:flex; }
+@keyframes fadeIn { from { opacity:0; transform:translateX(14px); } to { opacity:1; transform:none; } }
+
+/* ═══ MAIN ═══ */
+#qm-main { background:#f5f7fa; }
+.qm-header {
+  background:#fff; padding:14px 16px 10px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid #f0f2f5;
+}
+.qm-title { font-size:22px; font-weight:800; color:#0f172a; }
+.qm-icon-btn { width:36px; height:36px; border-radius:50%; background:#f1f5f9; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:17px; }
+
+.qm-search {
+  margin:12px 16px; background:#f1f5f9; border-radius:12px;
+  padding:10px 14px; display:flex; align-items:center; gap:8px;
+  border:1px solid #e2e8f0;
+}
+.qm-search-icon { font-size:15px; opacity:.5; }
+.qm-search-text { font-size:14px; color:#94a3b8; }
+
+.section-header { display:flex; align-items:center; justify-content:space-between; padding:12px 16px 8px; }
+.section-title { font-size:18px; font-weight:700; color:#0f172a; }
+.see-all { font-size:13px; font-weight:600; color:#0066ff; cursor:pointer; }
+
+/* People strip */
+.people-strip { display:flex; gap:14px; padding:0 16px 16px; overflow-x:auto; scrollbar-width:none; }
+.people-strip::-webkit-scrollbar { display:none; }
+.person-item { display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; flex-shrink:0; }
+.person-avatar {
+  width:62px; height:62px; border-radius:50%; overflow:hidden;
+  border:2.5px solid transparent; transition:border-color .2s;
+  display:flex; align-items:center; justify-content:center;
+  font-size:30px; background:#e2e8f0;
+}
+.person-item:hover .person-avatar { border-color:#0066ff; }
+.person-avatar.selected { border-color:#0066ff; box-shadow:0 0 0 3px rgba(0,102,255,0.15); }
+.person-name { font-size:11px; font-weight:600; color:#334155; }
+
+/* Places / Things cards */
+.cards-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 16px 16px; }
+.place-card {
+  border-radius:14px; overflow:hidden; position:relative; height:100px; cursor:pointer;
+  transition:transform .2s;
+}
+.place-card:hover { transform:scale(0.98); }
+.place-card-bg { width:100%; height:100%; object-fit:cover; display:flex; align-items:flex-end; }
+.place-card-label {
+  position:absolute; bottom:0; left:0; right:0; padding:8px 12px;
+  background:linear-gradient(transparent, rgba(0,0,0,0.55));
+}
+.place-card-title { font-size:15px; font-weight:700; color:#fff; }
+.place-card-sub { font-size:11px; color:rgba(255,255,255,0.75); }
+
+/* Recent grid */
+.recent-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:2px; }
+.photo-thumb {
+  aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+  font-size:26px; cursor:pointer; transition:opacity .2s;
+}
+.photo-thumb:hover { opacity:.85; }
+
+/* Bottom nav */
+.bottom-nav {
+  margin-top:auto; background:#fff; border-top:1px solid #f0f2f5;
+  display:flex; padding:8px 0 20px;
+  position:sticky; bottom:0; z-index:100;
+}
+.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; }
+.nav-icon { font-size:20px; }
+.nav-label { font-size:10px; font-weight:600; color:#94a3b8; }
+.nav-item.active .nav-label { color:#0066ff; }
+
+/* ═══ PERSON GALLERY ═══ */
+#person-gallery { background:#fff; overflow-y:auto; }
+.pg-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 16px; border-bottom:1px solid #f0f2f5;
+  position:sticky; top:0; background:#fff; z-index:10;
+}
+.pg-back { font-size:22px; font-weight:300; color:#0066ff; cursor:pointer; border:none; background:none; font-family:inherit; }
+.pg-title { font-size:18px; font-weight:700; color:#0f172a; flex:1; margin-left:4px; }
+.pg-actions { display:flex; gap:10px; }
+.pg-action-btn { font-size:20px; cursor:pointer; color:#0f172a; border:none; background:none; }
+
+.pg-filters { display:flex; gap:8px; padding:12px 16px; }
+.pg-filter {
+  padding:6px 16px; border-radius:20px; font-size:13px; font-weight:600;
+  border:1.5px solid #e2e8f0; color:#475569; cursor:pointer; background:#fff;
+  transition:all .2s; font-family:inherit; display:flex; align-items:center; gap:5px;
+}
+.pg-filter.active { background:#0066ff; border-color:#0066ff; color:#fff; }
+
+/* Masonry 2-col */
+.pg-masonry {
+  display:grid; grid-template-columns:1fr 1fr; gap:3px;
+  padding:0 3px 16px;
+}
+.pg-photo {
+  border-radius:10px; overflow:hidden; position:relative; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:opacity .2s;
+}
+.pg-photo:hover { opacity:.9; }
+.pg-photo.tall { grid-row:span 2; }
+.live-badge {
+  position:absolute; top:8px; left:8px;
+  background:rgba(0,0,0,0.45); border-radius:20px;
+  padding:3px 8px; display:flex; align-items:center; gap:4px;
+  font-size:10px; font-weight:600; color:#fff;
+}
+.live-dot { width:8px; height:8px; border-radius:50%; border:1.5px solid #fff; }
+
+.pg-bottom { display:flex; gap:6px; padding:12px 16px 4px; }
+.pg-feature-btn {
+  flex:1; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px;
+  padding:10px 8px; text-align:center; cursor:pointer;
+  transition:background .2s;
+}
+.pg-feature-btn:hover { background:#eff6ff; border-color:#bfdbfe; }
+.pg-feature-icon { font-size:18px; margin-bottom:4px; }
+.pg-feature-label { font-size:11px; font-weight:600; color:#475569; }
+
+.pg-nav {
+  background:#fff; border-top:1px solid #f0f2f5;
+  display:flex; padding:8px 0 20px; margin-top:auto;
+  position:sticky; bottom:0; z-index:100;
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ SCREEN 1: QUMAGIE MAIN ═══ -->
+<div class="screen active" id="qm-main">
+  <div class="qm-header">
+    <div class="qm-title">QuMagie</div>
+    <div style="display:flex;gap:8px;">
+      <button class="qm-icon-btn">🔍</button>
+      <button class="qm-icon-btn">👤</button>
+    </div>
+  </div>
+
+  <div class="qm-search">
+    <span class="qm-search-icon">🔍</span>
+    <span class="qm-search-text">Search people, places, or tags</span>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">People</div>
+    <div class="see-all">See All</div>
+  </div>
+  <div class="people-strip">
+    <div class="person-item" onclick="showPerson('Anna')">
+      <div class="person-avatar selected" id="avatar-Anna" style="background:url('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=150&h=150') center/cover; font-size:0;"></div>
+      <div class="person-name">Anna</div>
+    </div>
+    <div class="person-item" onclick="showPerson('David')">
+      <div class="person-avatar" id="avatar-David" style="background:url('https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=150&h=150') center/cover; font-size:0;"></div>
+      <div class="person-name">David</div>
+    </div>
+    <div class="person-item" onclick="showPerson('Emma')">
+      <div class="person-avatar" id="avatar-Emma" style="background:url('https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=150&h=150') center/cover; font-size:0;"></div>
+      <div class="person-name">Emma</div>
+    </div>
+    <div class="person-item" onclick="showPerson('Robert')">
+      <div class="person-avatar" id="avatar-Robert" style="background:url('https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=150&h=150') center/cover; font-size:0;"></div>
+      <div class="person-name">Robert</div>
+    </div>
+    <div class="person-item" onclick="showPerson('Sophia')">
+      <div class="person-avatar" id="avatar-Sophia" style="background:url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150&h=150') center/cover; font-size:0;"></div>
+      <div class="person-name">Sophia</div>
+    </div>
+  </div>
+
+  <div class="cards-row">
+    <div class="place-card">
+      <div style="background:url('https://images.unsplash.com/photo-1603979649806-5299879db16b?auto=format&fit=crop&w=400&q=80') center/cover;width:100%;height:100%;display:flex;align-items:flex-end;">
+        <div class="place-card-label" style="background:linear-gradient(transparent, rgba(0,0,0,0.7));">
+          <div class="place-card-title">Places</div>
+          <div class="place-card-sub">1,240 photos</div>
+        </div>
+      </div>
+    </div>
+    <div class="place-card">
+      <div style="background:url('https://images.unsplash.com/photo-1633722715463-d30f4f325e24?auto=format&fit=crop&w=400&q=80') center/cover;width:100%;height:100%;display:flex;align-items:flex-end;">
+        <div class="place-card-label" style="background:linear-gradient(transparent, rgba(0,0,0,0.7));">
+          <div class="place-card-title">Things</div>
+          <div class="place-card-sub">85 categories</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">Recent</div>
+    <div class="see-all">View All</div>
+  </div>
+  <div class="recent-grid">
+    <div class="photo-thumb" style="background:url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=300&q=80') center/cover;"></div>
+    <div class="photo-thumb" style="background:url('https://images.unsplash.com/photo-1603276730862-cbf79a742aae?auto=format&fit=crop&w=300&q=80') center/cover;"></div>
+    <div class="photo-thumb" style="background:url('https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=300&q=80') center/cover;"></div>
+    <div class="photo-thumb" style="background:url('https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=300&q=80') center/cover;"></div>
+    <div class="photo-thumb" style="background:url('https://images.unsplash.com/photo-1570097703229-b195d6dd291f?auto=format&fit=crop&w=300&q=80') center/cover;"></div>
+    <div class="photo-thumb" style="background:url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=300&q=80') center/cover;"></div>
+    <div class="photo-thumb" style="background:url('https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=300&q=80') center/cover;"></div>
+    <div class="photo-thumb" style="background:url('https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=300&q=80') center/cover;"></div>
+    <div class="photo-thumb" style="background:url('https://images.unsplash.com/photo-1639064352499-b37951be52ec?auto=format&fit=crop&w=300&q=80') center/cover;"></div>
+  </div>
+
+  <div style="flex:1;min-height:16px;"></div>
+  <div class="bottom-nav">
+    <div class="nav-item active">
+      <div class="nav-icon">🖼️</div>
+      <div class="nav-label" style="color:#0066ff;">Photos</div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">🔍</div>
+      <div class="nav-label">Search</div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">📚</div>
+      <div class="nav-label">Library</div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">❤️</div>
+      <div class="nav-label">For You</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 2: PERSON GALLERY ═══ -->
+<div class="screen" id="person-gallery">
+  <div class="pg-header">
+    <button class="pg-back" onclick="goTo('qm-main')">‹</button>
+    <div class="pg-title" id="pg-person-name">Anna</div>
+    <div class="pg-actions">
+      <button class="pg-action-btn">🔍</button>
+      <button class="pg-action-btn">⋮</button>
+    </div>
+  </div>
+
+  <div class="pg-filters">
+    <button class="pg-filter active" onclick="pgFilter(this)">
+      All Photos <span style="font-size:10px;">▾</span>
+    </button>
+    <button class="pg-filter" onclick="pgFilter(this)">Favorites</button>
+    <button class="pg-filter" onclick="pgFilter(this)">Recent</button>
+  </div>
+
+  <!-- Masonry photo grid -->
+  <div class="pg-masonry">
+    <!-- col left: tall + normal -->
+    <div class="pg-photo tall" style="min-height:240px;" id="pg-photo-0">
+      <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+    </div>
+    <div class="pg-photo" style="height:118px;" id="pg-photo-1"></div>
+    <div class="pg-photo" style="height:118px;" id="pg-photo-2"></div>
+    <!-- col right: normal + tall -->
+    <div class="pg-photo" style="height:118px;" id="pg-photo-3"></div>
+    <div class="pg-photo tall" style="min-height:240px;" id="pg-photo-4">
+      <div class="live-badge" style="top:auto;bottom:8px;left:8px;"><div class="live-dot"></div>LIVE</div>
+    </div>
+    <div class="pg-photo" style="height:118px;" id="pg-photo-5"></div>
+  </div>
+
+  <div class="pg-bottom">
+    <div class="pg-feature-btn">
+      <div class="pg-feature-icon">🔄</div>
+      <div class="pg-feature-label">Live Photos</div>
+    </div>
+    <div class="pg-feature-btn">
+      <div class="pg-feature-icon">🌐</div>
+      <div class="pg-feature-label">360° Views</div>
+    </div>
+    <div class="pg-feature-btn">
+      <div class="pg-feature-icon">📅</div>
+      <div class="pg-feature-label">Timeline</div>
+    </div>
+  </div>
+
+  <div style="flex:1;min-height:12px;"></div>
+  <div class="pg-nav">
+    <div class="nav-item active">
+      <div class="nav-icon">🖼️</div>
+      <div class="nav-label" style="color:#0066ff;">Photos</div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">📁</div>
+      <div class="nav-label">Albums</div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">↗️</div>
+      <div class="nav-label">Sharing</div>
+    </div>
+    <div class="nav-item">
+      <div class="nav-icon">⚙️</div>
+      <div class="nav-label">Settings</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const personData = {
+  'Anna':   { count:47, urls:['1573496359142-b8d87734a5a2','1628439696383-29246d050207','1628439697786-3351707d42ca','1644313720910-9a2520bbd28f','1732616005209-d352599badb1','1679485322984-4270db63261e'] },
+  'David':  { count:31, urls:['1560250097-0b93528c311a','1603276730862-cbf79a742aae','1470229722913-7c0e2dbbafd3','1615134732800-ca7ef7a3388c','1563841930606-67e2bce48b78','1570097703229-b195d6dd291f'] },
+  'Emma':   { count:23, urls:['1580489944761-15a19d654956','1662189793032-ccb6135a9159','1522158637959-30385a09e0da','1511739001486-6bfe10ce785f','1639064352499-b37951be52ec','1464822759023-fed622ff2c3b'] },
+  'Robert': { count:19, urls:['1472099645785-5658abf4ff4e','1506744031576-ee6287900bfe','1545128485-c400e0b4ee94','1448375240586-8a5bd0f0a596','1515934751635-c81c6bc9a2d8','1543305885-b9b2bdf9e7c5'] },
+  'Sophia': { count:38, urls:['1534528741775-53994a69daeb','1519681393784-d120267933ba','1502082553048-f009c37129b9','1493246507139-91e8fad9978e','1505322022379-7d33bf32e8c1','1603276730862-cbf79a742aae'] },
+};
+
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById(id).scrollTop = 0;
+}
+
+function showPerson(name) {
+  const data = personData[name] || personData['Anna'];
+  document.getElementById('pg-person-name').textContent = name;
+  
+  data.urls.forEach((idx, i) => {
+    const photo = document.getElementById('pg-photo-'+i);
+    if (photo) {
+      photo.style.background = `url('https://images.unsplash.com/photo-${idx}?auto=format&fit=crop&w=400&q=80') center/cover`;
+    }
+  });
+
+  document.querySelectorAll('.person-avatar').forEach(a => {
+    a.classList.toggle('selected', a.id === 'avatar-' + name);
+  });
+
+  // Reset filter chips
+  document.querySelectorAll('.pg-filter').forEach((f,i) => f.classList.toggle('active', i===0));
+  goTo('person-gallery');
+}
+
+function pgFilter(el) {
+  document.querySelectorAll('.pg-filter').forEach(f => f.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>

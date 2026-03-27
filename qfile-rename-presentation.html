@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QFile 上傳重新命名功能優化</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans TC', 'Inter', sans-serif;
+    background: #0a0a0a;
+    color: #fff;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  .slide {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    padding: 60px 80px;
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .slide.active { display: flex; }
+
+  /* Slide 1 - Cover */
+  .slide-1 {
+    background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 40%, #2d1b69 100%);
+    align-items: center;
+    text-align: center;
+  }
+
+  .slide-1 .badge {
+    display: inline-block;
+    background: rgba(124, 58, 237, 0.2);
+    border: 1px solid rgba(124, 58, 237, 0.4);
+    color: #a78bfa;
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+  }
+
+  .slide-1 h1 {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #fff 0%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .slide-1 .subtitle {
+    font-size: 20px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 300;
+    max-width: 600px;
+  }
+
+  .slide-1 .meta {
+    position: absolute;
+    bottom: 60px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.35);
+  }
+
+  /* Slide 2 - Problem */
+  .slide-2 {
+    background: linear-gradient(135deg, #0f0f23 0%, #1a0a2e 100%);
+  }
+
+  .slide-2 .section-label {
+    color: #f87171;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .slide-2 h2 {
+    font-size: 40px;
+    font-weight: 700;
+    margin-bottom: 50px;
+  }
+
+  .feedback-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .feedback-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 28px;
+    transition: all 0.3s;
+  }
+
+  .feedback-card:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: rgba(255,255,255,0.15);
+    transform: translateY(-2px);
+  }
+
+  .feedback-card .source {
+    font-size: 12px;
+    color: #a78bfa;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .feedback-card blockquote {
+    font-size: 15px;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.7;
+    font-style: italic;
+    border-left: 3px solid rgba(124,58,237,0.4);
+    padding-left: 16px;
+  }
+
+  .feedback-card .user {
+    margin-top: 12px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* Slide 3 - Current UX */
+  .slide-3 {
+    background: linear-gradient(135deg, #0f0f23 0%, #0a1628 100%);
+  }
+
+  .slide-3 .section-label {
+    color: #fbbf24;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .slide-3 h2 {
+    font-size: 40px;
+    font-weight: 700;
+    margin-bottom: 50px;
+  }
+
+  .ux-flow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .ux-step {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+    position: relative;
+  }
+
+  .ux-step .step-num {
+    width: 32px;
+    height: 32px;
+    background: rgba(251, 191, 36, 0.15);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    color: #fbbf24;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .ux-step p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.6;
+  }
+
+  .ux-step .icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+
+  .ux-arrow {
+    font-size: 20px;
+    color: rgba(255,255,255,0.2);
+  }
+
+  .problem-box {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    border-radius: 14px;
+    padding: 24px 28px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .problem-box .icon { font-size: 24px; }
+
+  .problem-box .content h4 {
+    color: #f87171;
+    font-size: 16px;
+    margin-bottom: 8px;
+  }
+
+  .problem-box .content p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.6;
+  }
+
+  /* Slide 4 - Proposal */
+  .slide-4 {
+    background: linear-gradient(135deg, #0f0f23 0%, #0a2818 100%);
+  }
+
+  .slide-4 .section-label {
+    color: #34d399;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .slide-4 h2 {
+    font-size: 40px;
+    font-weight: 700;
+    margin-bottom: 50px;
+  }
+
+  .proposal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px;
+  }
+
+  .proposal-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .proposal-card.recommended {
+    border-color: rgba(52, 211, 153, 0.3);
+    background: rgba(52, 211, 153, 0.05);
+  }
+
+  .proposal-card .rec-badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(52, 211, 153, 0.15);
+    color: #34d399;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  .proposal-card .level {
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .proposal-card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+
+  .proposal-card p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .proposal-card .effort {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .effort-low {
+    background: rgba(52, 211, 153, 0.12);
+    color: #34d399;
+  }
+
+  .effort-mid {
+    background: rgba(251, 191, 36, 0.12);
+    color: #fbbf24;
+  }
+
+  .effort-high {
+    background: rgba(248, 113, 113, 0.12);
+    color: #f87171;
+  }
+
+  /* Slide 5 - Summary */
+  .slide-5 {
+    background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 40%, #2d1b69 100%);
+    align-items: center;
+    text-align: center;
+  }
+
+  .slide-5 .section-label {
+    color: #a78bfa;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .slide-5 h2 {
+    font-size: 40px;
+    font-weight: 700;
+    margin-bottom: 50px;
+    max-width: 700px;
+  }
+
+  .summary-items {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 50px;
+  }
+
+  .summary-item {
+    text-align: center;
+    flex: 1;
+    max-width: 220px;
+  }
+
+  .summary-item .num {
+    font-size: 48px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #a78bfa, #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .summary-item .label {
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.5;
+  }
+
+  .next-steps {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 28px 40px;
+    text-align: left;
+    max-width: 600px;
+  }
+
+  .next-steps h4 {
+    font-size: 14px;
+    color: #a78bfa;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .next-steps li {
+    font-size: 15px;
+    color: rgba(255,255,255,0.7);
+    line-height: 2;
+    list-style: none;
+    padding-left: 20px;
+    position: relative;
+  }
+
+  .next-steps li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: #34d399;
+  }
+
+  /* Navigation */
+  .nav {
+    position: fixed;
+    bottom: 30px;
+    right: 40px;
+    display: flex;
+    gap: 10px;
+    z-index: 100;
+  }
+
+  .nav button {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    backdrop-filter: blur(10px);
+  }
+
+  .nav button:hover {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.3);
+  }
+
+  .progress {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #a78bfa, #34d399);
+    transition: width 0.4s ease;
+  }
+
+  .page-num {
+    position: fixed;
+    bottom: 38px;
+    right: 120px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.3);
+    z-index: 100;
+  }
+
+  .slide-number {
+    position: absolute;
+    top: 30px;
+    right: 40px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.2);
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+
+<!-- Slide 1: Cover -->
+<div class="slide slide-1 active">
+  <div class="badge">Feature Request · UX Optimization</div>
+  <h1>QFile 上傳時<br>重新命名檔案</h1>
+  <p class="subtitle">功能已存在，但用戶找不到 — 一個 UX 可見性問題的分析與優化提案</p>
+  <div class="meta">2026.03 · QFile Pro · Android / iOS</div>
+</div>
+
+<!-- Slide 2: Problem -->
+<div class="slide slide-2">
+  <div class="slide-number">02</div>
+  <div class="section-label">📢 客戶反饋</div>
+  <h2>用戶認為「功能不存在」</h2>
+  <div class="feedback-cards">
+    <div class="feedback-card">
+      <div class="source">QNAP Community</div>
+      <blockquote>QFile Android lacks the option to rename files before/during upload. Currently, files upload with original names, requiring post-upload renaming.</blockquote>
+      <div class="user">— megawarp · Feature Request #5339</div>
+    </div>
+    <div class="feedback-card">
+      <div class="source">官方追問</div>
+      <blockquote>Are you primarily looking for the option to rename a single file, or would you like to see support for batch renaming when uploading multiple files?</blockquote>
+      <div class="user">— Lucas · QNAP Team</div>
+    </div>
+    <div class="feedback-card">
+      <div class="source">內部回饋</div>
+      <blockquote>操作後確認目前的方式是上傳前要滑到畫面最下方、點擊個別檔案進行改名，初次操作時的確沒有留意到。</blockquote>
+      <div class="user">— 內部測試反饋</div>
+    </div>
+    <div class="feedback-card">
+      <div class="source">關鍵洞察</div>
+      <blockquote>功能已經存在，但連內部同事都找不到。<br><strong>這不是功能缺失，是可見性（Discoverability）問題。</strong></blockquote>
+      <div class="user">— 問題定性</div>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 3: Current UX -->
+<div class="slide slide-3">
+  <div class="slide-number">03</div>
+  <div class="section-label">⚠️ 現有 UX 問題</div>
+  <h2>操作路徑過深，用戶無法自然發現</h2>
+  <div class="ux-flow">
+    <div class="ux-step">
+      <div class="icon">📁</div>
+      <div class="step-num">1</div>
+      <p>選擇檔案<br>點擊上傳</p>
+    </div>
+    <div class="ux-arrow">→</div>
+    <div class="ux-step">
+      <div class="icon">👆</div>
+      <div class="step-num">2</div>
+      <p>進入上傳頁面<br>看到檔案清單</p>
+    </div>
+    <div class="ux-arrow">→</div>
+    <div class="ux-step">
+      <div class="icon">⬇️</div>
+      <div class="step-num">3</div>
+      <p><strong>滑到最下方</strong><br>才能看到檔案列表</p>
+    </div>
+    <div class="ux-arrow">→</div>
+    <div class="ux-step">
+      <div class="icon">✏️</div>
+      <div class="step-num">4</div>
+      <p>點擊個別檔案<br>才能重新命名</p>
+    </div>
+  </div>
+  <div class="problem-box">
+    <div class="icon">🔴</div>
+    <div class="content">
+      <h4>核心問題：沒有任何視覺提示告訴用戶「可以改名」</h4>
+      <p>重新命名入口藏在螢幕下方，沒有 icon 或文字引導。用戶在上傳頁面看到的第一畫面完全沒有 rename 的線索，自然認為功能不存在。連內部同事初次使用也沒發現。</p>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 4: Proposal -->
+<div class="slide slide-4">
+  <div class="slide-number">04</div>
+  <div class="section-label">💡 優化提案</div>
+  <h2>三個層級的解決方案</h2>
+  <div class="proposal-grid">
+    <div class="proposal-card recommended">
+      <div class="rec-badge">✦ 推薦</div>
+      <div class="level">方案一</div>
+      <h3>增加 Rename<br>視覺提示</h3>
+      <p>在檔案名稱旁顯示 ✏️ 編輯 icon，讓用戶一眼看到可以改名。不改流程，只提升可見性。</p>
+      <span class="effort effort-low">⚡ 開發成本：低</span>
+    </div>
+    <div class="proposal-card">
+      <div class="level">方案二</div>
+      <h3>上傳前彈出<br>命名確認框</h3>
+      <p>選擇檔案後自動彈出 rename dialog，讓用戶在上傳前確認或修改檔名。主動觸發，不需用戶尋找。</p>
+      <span class="effort effort-mid">⏱ 開發成本：中</span>
+    </div>
+    <div class="proposal-card">
+      <div class="level">方案三</div>
+      <h3>支援批次<br>命名規則</h3>
+      <p>多檔上傳時支援規則命名，例如統一前綴 + 流水號：旅遊照片_001、旅遊照片_002...</p>
+      <span class="effort effort-high">🔧 開發成本：高</span>
+    </div>
+  </div>
+</div>
+
+<!-- Slide 5: Summary -->
+<div class="slide slide-5">
+  <div class="slide-number">05</div>
+  <div class="section-label">📋 總結</div>
+  <h2>不用開發新功能<br>優化 UX 即可解決</h2>
+  <div class="summary-items">
+    <div class="summary-item">
+      <div class="num">0</div>
+      <div class="label">需要新增的<br>後端 API</div>
+    </div>
+    <div class="summary-item">
+      <div class="num">1</div>
+      <div class="label">需優化的<br>UI 頁面</div>
+    </div>
+    <div class="summary-item">
+      <div class="num">✏️</div>
+      <div class="label">加一個 icon<br>就能解決</div>
+    </div>
+  </div>
+  <div class="next-steps">
+    <h4>Next Steps</h4>
+    <ul>
+      <li>方案一（加 icon）優先實作，預估工時 ≤ 1 天</li>
+      <li>回覆 Community 用戶，告知已收到並排入優化</li>
+      <li>後續評估方案二（rename dialog）作為體驗提升</li>
+      <li>同步 iOS / Android 兩端實作</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button onclick="prevSlide()">←</button>
+  <button onclick="nextSlide()">→</button>
+</div>
+<div class="page-num"><span id="current">1</span> / 5</div>
+<div class="progress" id="progress"></div>
+
+<script>
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  const total = slides.length;
+
+  function showSlide(n) {
+    slides[current].classList.remove('active');
+    current = (n + total) % total;
+    slides[current].classList.add('active');
+    document.getElementById('current').textContent = current + 1;
+    document.getElementById('progress').style.width = ((current + 1) / total * 100) + '%';
+  }
+
+  function nextSlide() { showSlide(current + 1); }
+  function prevSlide() { showSlide(current - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  });
+
+  // Touch support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; });
+  document.addEventListener('touchend', (e) => {
+    const diff = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(diff) > 50) { diff > 0 ? prevSlide() : nextSlide(); }
+  });
+
+  // Init progress
+  document.getElementById('progress').style.width = (1 / total * 100) + '%';
+</script>
+
+</body>
+</html>

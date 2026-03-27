@@ -1,0 +1,2821 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dayce Lu — AI TPM 自我介紹</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0A1628;
+      --primary-light: #132240;
+      --accent: #3B82F6;
+      --accent-glow: #60A5FA;
+      --accent-2: #8B5CF6;
+      --gold: #F59E0B;
+      --gold-light: #FBBF24;
+      --green: #10B981;
+      --text: #E2E8F0;
+      --text-dim: #94A3B8;
+      --text-bright: #F8FAFC;
+      --surface: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background: var(--primary);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* ── Slides ── */
+    .slides-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 56px 80px;
+      opacity: 0;
+      transform: translateX(60px);
+      transition: all 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+
+    .slide.exit {
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    .glow-1 {
+      position: absolute;
+      top: -30%;
+      right: -20%;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.07) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .glow-2 {
+      position: absolute;
+      bottom: -30%;
+      left: -10%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.05) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* ── Content wrapper ── */
+    .cw {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    /* ── Section meta ── */
+    .sec-num {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .sec-title {
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      color: var(--text-bright);
+      margin-bottom: 6px;
+    }
+
+    .sec-sub {
+      font-size: 15px;
+      color: var(--text-dim);
+      margin-bottom: 40px;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+    }
+
+    .card-blue {
+      border-color: rgba(59, 130, 246, 0.25);
+      background: rgba(59, 130, 246, 0.07);
+    }
+
+    .card-purple {
+      border-color: rgba(139, 92, 246, 0.25);
+      background: rgba(139, 92, 246, 0.07);
+    }
+
+    .card-gold {
+      border-color: rgba(245, 158, 11, 0.25);
+      background: rgba(245, 158, 11, 0.07);
+    }
+
+    .card-green {
+      border-color: rgba(16, 185, 129, 0.25);
+      background: rgba(16, 185, 129, 0.07);
+    }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      border-radius: 100px;
+      padding: 7px 18px;
+      font-size: 12px;
+      color: var(--accent-glow);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    /* ── Tag ── */
+    .tag {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .tag-blue {
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(59, 130, 246, 0.3);
+      color: var(--accent-glow);
+    }
+
+    .tag-purple {
+      background: rgba(139, 92, 246, 0.12);
+      border-color: rgba(139, 92, 246, 0.3);
+      color: #c4b5fd;
+    }
+
+    .tag-green {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+    }
+
+    .tag-gold {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.3);
+      color: var(--gold-light);
+    }
+
+    /* ── Grid layouts ── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 22px;
+    }
+
+    /* ── Label / Value pairs ── */
+    .label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .value {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--border);
+      margin: 24px 0;
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .anim-1 {
+      animation: fadeInUp 0.7s ease 0.05s both;
+    }
+
+    .anim-2 {
+      animation: fadeInUp 0.7s ease 0.15s both;
+    }
+
+    .anim-3 {
+      animation: fadeInUp 0.7s ease 0.25s both;
+    }
+
+    .anim-4 {
+      animation: fadeInUp 0.7s ease 0.35s both;
+    }
+
+    .anim-5 {
+      animation: fadeInUp 0.7s ease 0.45s both;
+    }
+
+    /* ═══════════════════════════════
+   SLIDE 1 — COVER
+═══════════════════════════════ */
+    .cover-wrap {
+      text-align: center;
+    }
+
+    .cover-name {
+      font-size: 62px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, var(--text-bright), var(--accent-glow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .cover-sub {
+      font-size: 20px;
+      color: var(--text-dim);
+      margin-bottom: 36px;
+      font-weight: 400;
+    }
+
+    .cover-tags {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 44px;
+    }
+
+    .cover-target {
+      display: inline-block;
+      padding: 14px 32px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.06));
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 12px;
+      font-size: 16px;
+      color: var(--gold-light);
+      font-weight: 500;
+    }
+
+    /* ═══════════════════════════════
+   SLIDE 2 — CAREER JOURNEY
+═══════════════════════════════ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .tl-item {
+      display: grid;
+      grid-template-columns: 160px 40px 1fr;
+      align-items: start;
+    }
+
+    .tl-date {
+      text-align: right;
+      padding-right: 20px;
+      padding-top: 4px;
+      font-size: 12px;
+      color: var(--text-dim);
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      line-height: 1.6;
+    }
+
+    .tl-spine {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tl-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 6px;
+      border: 2px solid var(--accent);
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+    }
+
+    .tl-line {
+      width: 2px;
+      flex: 1;
+      background: linear-gradient(to bottom, rgba(59, 130, 246, 0.4), rgba(59, 130, 246, 0.1));
+      min-height: 28px;
+    }
+
+    .tl-content {
+      padding-left: 16px;
+      padding-bottom: 28px;
+    }
+
+    .tl-co {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 2px;
+    }
+
+    .tl-role {
+      font-size: 13px;
+      color: var(--accent-glow);
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .tl-bullets {
+      list-style: none;
+    }
+
+    .tl-bullets li {
+      font-size: 13.5px;
+      color: var(--text-dim);
+      line-height: 1.7;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .tl-bullets li::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    /* last item, no line */
+    .tl-item:last-child .tl-line {
+      display: none;
+    }
+
+    .tl-item:last-child .tl-dot {
+      border-color: var(--green);
+      background: var(--green);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    }
+
+    /* ═══════════════════════════════
+   SLIDE 3 — NAS
+═══════════════════════════════ */
+    .nas-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    /* TS-464 SVG illustration */
+    .nas-device {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .nas-devices-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* right column: mobile stacked above web */
+    .nas-clients-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* forked connection: vertical bar + two horizontal branches */
+    .nas-fork {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      position: relative;
+      width: 40px;
+    }
+
+    .nas-fork-line-v {
+      width: 2px;
+      flex: 1;
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.7) 0%, rgba(16, 185, 129, 0.5) 100%);
+    }
+
+    .nas-fork-h {
+      display: flex;
+      align-items: center;
+      width: 40px;
+      gap: 0;
+    }
+
+    .nas-fork-h-line {
+      flex: 1;
+      height: 2px;
+      background: rgba(59, 130, 246, 0.5);
+    }
+
+    .nas-fork-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #3B82F6;
+      flex-shrink: 0;
+    }
+
+    .nas-fork-label {
+      font-size: 8px;
+      color: var(--text-dim);
+      letter-spacing: 0.8px;
+      white-space: nowrap;
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .nas-connect-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .nas-connect-line {
+      width: 32px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.6), rgba(16, 185, 129, 0.6));
+      border-radius: 2px;
+    }
+
+    .nas-connect-label {
+      font-size: 9px;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .nas-svg-wrap {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nas-svg-wrap.nas-primary {
+      padding: 20px 22px;
+      border-color: rgba(59, 130, 246, 0.2);
+      box-shadow: 0 0 20px rgba(59, 130, 246, 0.06);
+    }
+
+    .nas-model {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .nas-spec-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .nas-info-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .nas-info-row {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .nas-info-icon {
+      font-size: 20px;
+    }
+
+    .nas-info-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-bright);
+      margin-bottom: 3px;
+    }
+
+    .nas-info-desc {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════
+   SLIDE 4 — QuMagie
+═══════════════════════════════ */
+    .qumagie-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .qumagie-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .qumagie-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+
+    .qumagie-sub {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .qm-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .feat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feat-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .feat-row:hover {
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+
+    .feat-row.active {
+      border-color: rgba(59, 130, 246, 0.5);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .feat-row-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .feat-row-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 3px;
+    }
+
+    .feat-row-desc {
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.55;
+    }
+
+    /* Interactive demo panel */
+    .demo-panel {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .demo-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .demo-tab {
+      flex: 1;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text-dim);
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+
+    .demo-tab:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .demo-tab.active {
+      color: var(--accent-glow);
+      border-bottom-color: var(--accent);
+      background: rgba(59, 130, 246, 0.06);
+    }
+
+    .demo-content {
+      display: none;
+      padding: 20px;
+    }
+
+    .demo-content.active {
+      display: block;
+    }
+
+    /* Face detection demo */
+    .face-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .face-photo {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--primary-light);
+      border: 1px solid var(--border);
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .face-box {
+      position: absolute;
+      border: 2px solid transparent;
+      border-radius: 4px;
+      transition: all 0.35s ease;
+      pointer-events: none;
+    }
+
+    .face-box.show {
+      border-color: #3B82F6;
+      box-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
+    }
+
+    .face-label {
+      position: absolute;
+      bottom: 3px;
+      left: 3px;
+      background: rgba(59, 130, 246, 0.85);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 600;
+      padding: 2px 5px;
+      border-radius: 3px;
+      opacity: 0;
+      transition: opacity 0.3s 0.15s;
+      white-space: nowrap;
+    }
+
+    .face-label.show {
+      opacity: 1;
+    }
+
+    .face-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-glow);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .face-btn:hover {
+      background: rgba(59, 130, 246, 0.22);
+    }
+
+    .face-result-bar {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      line-height: 1.6;
+      min-height: 18px;
+      transition: all 0.3s;
+    }
+
+    /* Face Album */
+    .face-album-view {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeInUp 0.3s;
+    }
+
+    .face-album-view.show {
+      display: flex;
+    }
+
+    .face-album-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .face-album-back {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: var(--accent-glow);
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .face-album-back:hover {
+      background: rgba(59, 130, 246, 0.25);
+    }
+
+    .face-album-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+
+    .face-album-count {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-left: auto;
+    }
+
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .album-photo {
+      aspect-ratio: 1;
+      border-radius: 6px;
+      background: var(--primary-light);
+      background-size: cover;
+      background-position: center;
+      border: 1px solid var(--border);
+      opacity: 0;
+      transform: scale(0.85);
+      transition: all 0.3s;
+    }
+
+    .album-photo.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* OCR demo */
+    .ocr-photo-wrap {
+      position: relative;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1063 / 638;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .ocr-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      filter: contrast(1.1) brightness(0.9);
+    }
+
+    .ocr-bbox {
+      position: absolute;
+      border: 1.5px solid transparent;
+      background: transparent;
+      border-radius: 4px;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+
+    .ocr-bbox.show {
+      border-color: rgba(245, 158, 11, 1);
+      background: rgba(245, 158, 11, 0.25);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+    }
+
+    .ocr-output {
+      background: rgba(16, 185, 129, 0.06);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 11.5px;
+      color: #6ee7b7;
+      line-height: 1.7;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s;
+    }
+
+    .ocr-output.show {
+      max-height: 120px;
+    }
+
+    .ocr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-light);
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 10px;
+    }
+
+    .ocr-btn:hover {
+      background: rgba(245, 158, 11, 0.2);
+    }
+
+    /* Semantic search demo */
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: #0d1b33;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: rgba(139, 92, 246, 0.5);
+    }
+
+    .search-go {
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #c4b5fd;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .search-go:hover {
+      background: rgba(139, 92, 246, 0.28);
+    }
+
+    .search-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .search-chip {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      color: #c4b5fd;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .search-chip:hover {
+      background: rgba(139, 92, 246, 0.22);
+    }
+
+    .search-results {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .search-result {
+      aspect-ratio: 1;
+      border-radius: 6px;
+      background: var(--primary-light);
+      border: 1px solid var(--border);
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .search-result.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .search-result-score {
+      position: absolute;
+      bottom: 3px;
+      right: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--accent-glow);
+      background: rgba(10, 22, 40, 0.8);
+      border-radius: 3px;
+      padding: 1px 4px;
+    }
+
+    .search-empty {
+      font-size: 12px;
+      color: var(--text-dim);
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .demo-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 13px;
+      color: var(--accent-glow);
+      text-decoration: none;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+
+    .demo-link:hover {
+      background: rgba(59, 130, 246, 0.2);
+    }
+
+    /* ═══════════════════════════════
+   SLIDE 5 — MCP
+═══════════════════════════════ */
+    .mcp-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .arch-diagram {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 28px;
+    }
+
+    .arch-title {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 20px;
+    }
+
+    .arch-layer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .arch-arrow {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 18px;
+      margin: 2px 0;
+    }
+
+    .arch-l1 {
+      background: rgba(139, 92, 246, 0.15);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: #c4b5fd;
+    }
+
+    .arch-l2 {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: var(--accent-glow);
+    }
+
+    .arch-l3 {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #6ee7b7;
+    }
+
+    .arch-l4 {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      color: var(--gold-light);
+      font-size: 12px;
+    }
+
+    .arch-sub {
+      font-size: 11px;
+      font-weight: 400;
+      opacity: 0.7;
+      margin-top: 2px;
+    }
+
+    .mcp-points {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mcp-point {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 16px 18px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .mcp-point-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-glow);
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      border-radius: 6px;
+      padding: 2px 8px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .mcp-point-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-bright);
+      margin-bottom: 4px;
+    }
+
+    .mcp-point-desc {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════
+   SLIDE 6 — WHY
+═══════════════════════════════ */
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .skill-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.02em;
+    }
+
+    .chip-blue {
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .chip-purple {
+      background: rgba(139, 92, 246, 0.15);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    .chip-gold {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .why-card {
+      padding: 24px 26px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .why-card-icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .why-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 8px;
+    }
+
+    .why-card-desc {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.7;
+    }
+
+    .closing-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 18px 32px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(59, 130, 246, 0.08));
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      font-size: 15px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .closing-bar span {
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    /* ═══════════════════════════════
+   NAV
+═══════════════════════════════ */
+    #nav {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(10, 22, 40, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 100px;
+      padding: 10px 20px;
+      backdrop-filter: blur(12px);
+      z-index: 1000;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-bright);
+      background: var(--surface);
+    }
+
+    .nav-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--border);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .dot.active {
+      background: var(--accent);
+      transform: scale(1.3);
+    }
+
+    #slide-counter {
+      font-size: 12px;
+      color: var(--text-dim);
+      min-width: 36px;
+      text-align: center;
+    }
+
+    /* ═══════════════════════════════
+   OVERVIEW MODE
+═══════════════════════════════ */
+    #overview {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 12, 25, 0.95);
+      backdrop-filter: blur(16px);
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    #overview.visible {
+      display: flex;
+    }
+
+    .ov-title {
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 32px;
+    }
+
+    .ov-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .ov-thumb {
+      background: var(--primary-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ov-thumb:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .ov-thumb.ov-active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+    }
+
+    .ov-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .ov-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 6px;
+    }
+
+    .ov-desc {
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .ov-close-hint {
+      margin-top: 28px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* Edit mode highlight */
+    body.edit-mode [contenteditable] {
+      outline: 1px dashed rgba(59, 130, 246, 0.4);
+      border-radius: 3px;
+      cursor: text;
+    }
+
+    #edit-badge {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      padding: 6px 14px;
+      border-radius: 100px;
+      z-index: 1000;
+      display: none;
+    }
+
+    #edit-badge.visible {
+      display: block;
+    }
+
+    /* Toolbar */
+    #toolbar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: rgba(10, 22, 40, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 100px;
+      padding: 7px 16px;
+      backdrop-filter: blur(12px);
+      z-index: 1000;
+    }
+
+    .tb-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 20px;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tb-btn:hover {
+      color: var(--text-bright);
+      background: var(--surface);
+    }
+
+    .tb-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Toolbar -->
+  <div id="toolbar">
+    <button class="tb-btn" onclick="toggleOverview()" title="O">⊞ 預覽總覽</button>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" onclick="toggleEdit()" title="E">✏️ 編輯模式</button>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" style="color:var(--text-dim);font-size:11px;cursor:default;">← → 切換頁面</button>
+  </div>
+
+  <div id="edit-badge">✏️ EDIT MODE — 雙擊文字可編輯</div>
+
+  <!-- ══════════════════════════════════════════════════
+     SLIDES
+══════════════════════════════════════════════════ -->
+  <div class="slides-container">
+
+    <!-- ─── SLIDE 1: COVER ─── -->
+    <div class="slide active" id="slide-0">
+      <div class="grid-bg"></div>
+      <div class="glow-1"></div>
+      <div class="glow-2"></div>
+      <div class="cover-wrap">
+        <div class="badge anim-1">自我介紹 · PM Interview</div>
+        <div class="cover-name anim-2" contenteditable="false">TE SHIN (DAYCE), LU</div>
+        <div class="cover-tags anim-4">
+          <span class="tag tag-blue" contenteditable="false">AI Features</span>
+          <span class="tag" contenteditable="false">Hybrid Background</span>
+          <span class="tag tag-gold" contenteditable="false">Hardware × Software</span>
+        </div>
+        <div class="cover-target anim-5" contenteditable="false">🎯 DX Supervisor</div>
+      </div>
+    </div>
+
+    <!-- ─── SLIDE 2: CAREER JOURNEY ─── -->
+    <div class="slide" id="slide-1">
+      <div class="grid-bg"></div>
+      <div class="glow-1"></div>
+      <div class="glow-2"></div>
+      <div class="cw">
+        <div class="sec-num anim-1">01 · Career Journey</div>
+        <div class="sec-title anim-2" contenteditable="false">職涯旅程</div>
+        <div class="sec-sub anim-3" contenteditable="false">從金融數據到 AI 產品，跨域串聯技術與商業</div>
+
+        <div class="timeline anim-4">
+
+          <!-- KGI -->
+          <div class="tl-item">
+            <div class="tl-date" contenteditable="false">Mar 2022<br>— May 2023</div>
+            <div class="tl-spine">
+              <div class="tl-dot"></div>
+              <div class="tl-line"></div>
+            </div>
+            <div class="tl-content">
+              <div class="tl-co" contenteditable="false">KGI Bank 凱基銀行</div>
+              <div class="tl-role" contenteditable="false">Management Associate · Data Analytics PM</div>
+              <ul class="tl-bullets">
+                <li contenteditable="false">SQL-based data analytics 支援多 BU，優化業務流程與 KPI 決策</li>
+                <li contenteditable="false">跨部門協作（風控、法務、產品），提升端到端服務效率</li>
+                <li contenteditable="false">將數據洞察轉化為可行策略，向高管簡報成效報告</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- QNAP 網通 -->
+          <div class="tl-item">
+            <div class="tl-date" contenteditable="false">Jul 2023<br>— (Network)</div>
+            <div class="tl-spine">
+              <div class="tl-dot"></div>
+              <div class="tl-line"></div>
+            </div>
+            <div class="tl-content">
+              <div class="tl-co" contenteditable="false">QNAP Systems — 網路軟體 PM</div>
+              <div class="tl-role" contenteditable="false">Product Manager · Network Software Solution</div>
+              <ul class="tl-bullets">
+                <li contenteditable="false">主導 100+ 網路功能規劃，涵蓋 L2/L3 managed switch 多版 firmware</li>
+                <li contenteditable="false">撰寫 PRD 定義 VLAN、ACL、QoS、L3 Routing 的 CLI & Web UI 行為</li>
+                <li contenteditable="false">協調 ODM 夥伴與工程、QA、UI/UX 跨功能交付</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- QNAP NAS AI -->
+          <div class="tl-item">
+            <div class="tl-date" contenteditable="false">2023<br>— Present</div>
+            <div class="tl-spine">
+              <div class="tl-dot"></div>
+              <div class="tl-line"></div>
+            </div>
+            <div class="tl-content">
+              <div class="tl-co" contenteditable="false">QNAP Systems — NAS PM</div>
+              <div class="tl-role" contenteditable="false">Product Manager · NAS Solution</div>
+              <ul class="tl-bullets">
+                <li contenteditable="false">主導 AI 功能開發（Computer Vision、Semantic Search、AI Agent），橫跨 Web 與 Mobile 平台</li>
+                <li contenteditable="false">撰寫 PRD，對齊 AI 能力與硬體規格（CPU、記憶體、iGPU），確保 scalable performance</li>
+                <li contenteditable="false">領導跨部門 Agile 團隊交付 AI 解決方案，完成 MVP AI 助理上線</li>
+                <li contenteditable="false">支援 GTM 策略與產品 Demo，整合市場回饋驅動持續迭代</li>
+              </ul>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SLIDE 3: SCRUM SDD ─── -->
+    <div class="slide" id="slide-2">
+      <div class="grid-bg"></div>
+      <div class="glow-1"></div>
+      <div class="glow-2"></div>
+      <div class="cw" style="max-width:960px;">
+        <div class="sec-num anim-1">02 · Project Approach</div>
+        <div class="sec-title anim-2" contenteditable="false">我如何進行一個專案</div>
+        <div class="sec-sub anim-3" contenteditable="false">從市場研究到交付，PM 在每個階段的實際參與</div>
+
+        <!-- Dual Horizontal Comparison View -->
+        <div class="anim-4" style="display:flex; flex-direction:column; gap:20px;">
+
+          <!-- Waterfall Row -->
+          <div class="card" style="padding:16px; border-color:rgba(255,255,255,0.1);">
+            <div
+              style="font-size:10px; letter-spacing:1px; color:var(--text-dim); font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+              <span style="width:6px; height:6px; background:#94A3B8; border-radius:1px;"></span> WATERFALL: 大型專案規劃
+              (Linear Lifecycle)
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div
+                style="flex:1; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:8px; padding:12px; min-width:0;">
+                <div
+                  style="font-size:8px; font-weight:700; letter-spacing:1px; color:var(--text-dim); margin-bottom:4px;">
+                  PHASE 01</div>
+                <div style="font-size:13px; font-weight:700; color:var(--text-bright); margin-bottom:6px;">Requirement
+                  Analysis</div>
+                <div style="font-size:11px; color:var(--text-dim); line-height:1.5;">市場調研、競品分析、整理法規限制與使用者需求</div>
+              </div>
+              <div style="color:var(--text-dim); font-size:14px; flex-shrink:0;">→</div>
+              <div
+                style="flex:1; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:8px; padding:12px; min-width:0;">
+                <div
+                  style="font-size:8px; font-weight:700; letter-spacing:1px; color:var(--text-dim); margin-bottom:4px;">
+                  PHASE 02</div>
+                <div style="font-size:13px; font-weight:700; color:var(--text-bright); margin-bottom:6px;">Spec Design &
+                  Review</div>
+                <div style="font-size:11px; color:var(--text-dim); line-height:1.5;">撰寫 PRD、與 UI/UX 對稿、Tech Lead 確認技術可行性
+                </div>
+              </div>
+              <div style="color:var(--text-dim); font-size:14px; flex-shrink:0;">→</div>
+              <div
+                style="flex:1; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:8px; padding:12px; min-width:0;">
+                <div
+                  style="font-size:8px; font-weight:700; letter-spacing:1px; color:var(--text-dim); margin-bottom:4px;">
+                  PHASE 03</div>
+                <div style="font-size:13px; font-weight:700; color:var(--text-bright); margin-bottom:6px;">
+                  Implementation & QA</div>
+                <div style="font-size:11px; color:var(--text-dim); line-height:1.5;">追蹤開發進度、協調 QA 測試計畫與壓力測試排期</div>
+              </div>
+              <div style="color:var(--text-dim); font-size:14px; flex-shrink:0;">→</div>
+              <div
+                style="flex:1; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:8px; padding:12px; min-width:0;">
+                <div
+                  style="font-size:8px; font-weight:700; letter-spacing:1px; color:var(--text-dim); margin-bottom:4px;">
+                  PHASE 04</div>
+                <div style="font-size:13px; font-weight:700; color:var(--text-bright); margin-bottom:6px;">UAT & Release
+                </div>
+                <div style="font-size:11px; color:var(--text-dim); line-height:1.5;">主導 UAT、協調環境部署，上線後觀察穩定性</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Agile Row -->
+          <div class="card" style="padding:16px; border-color:rgba(59,130,246,0.3); background:rgba(59,130,246,0.03);">
+            <div
+              style="font-size:10px; letter-spacing:1px; color:var(--accent-glow); font-weight:700; margin-bottom:12px; display:flex; align-items:center; gap:8px;">
+              <span style="width:6px; height:6px; background:var(--accent); border-radius:50%;"></span> AGILE: Scrum
+              核心循環 (Iterative Loop)
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div
+                style="flex:1; background:rgba(59,130,246,0.07); border:1px solid rgba(59,130,246,0.2); border-radius:8px; padding:12px; min-width:0;">
+                <div
+                  style="font-size:8px; font-weight:700; letter-spacing:1px; color:var(--accent-glow); margin-bottom:4px;">
+                  SPRINT PLANNING</div>
+                <div style="font-size:13px; font-weight:700; color:#60a5fa; margin-bottom:6px;">與團隊對齊範疇</div>
+                <div style="font-size:11px; color:var(--text-dim); line-height:1.5;">梳理需求、拆解 User Story，確認優先序後再建立 Sprint
+                  Backlog</div>
+              </div>
+              <div style="color:var(--accent-glow); font-size:14px; flex-shrink:0;">→</div>
+              <div
+                style="flex:1; background:rgba(59,130,246,0.07); border:1px solid rgba(59,130,246,0.2); border-radius:8px; padding:12px; min-width:0;">
+                <div
+                  style="font-size:8px; font-weight:700; letter-spacing:1px; color:var(--accent-glow); margin-bottom:4px;">
+                  DAILY SCRUM</div>
+                <div style="font-size:13px; font-weight:700; color:#60a5fa; margin-bottom:6px;">掃除 Blockers</div>
+                <div style="font-size:11px; color:var(--text-dim); line-height:1.5;">短時間每日同步，協調跨部門排期、即時處理卡點</div>
+              </div>
+              <div style="color:var(--accent-glow); font-size:14px; flex-shrink:0;">→</div>
+              <div
+                style="flex:1; background:rgba(59,130,246,0.07); border:1px solid rgba(59,130,246,0.2); border-radius:8px; padding:12px; min-width:0;">
+                <div
+                  style="font-size:8px; font-weight:700; letter-spacing:1px; color:var(--accent-glow); margin-bottom:4px;">
+                  SPRINT REVIEW</div>
+                <div style="font-size:13px; font-weight:700; color:#60a5fa; margin-bottom:6px;">展示 Increment</div>
+                <div style="font-size:11px; color:var(--text-dim); line-height:1.5;">主持 Demo，向 stakeholder 展示可交付成果並收集回饋
+                </div>
+              </div>
+              <div style="color:var(--accent-glow); font-size:14px; flex-shrink:0;">→</div>
+              <div
+                style="flex:1; background:rgba(59,130,246,0.07); border:1px solid rgba(59,130,246,0.2); border-radius:8px; padding:12px; min-width:0;">
+                <div
+                  style="font-size:8px; font-weight:700; letter-spacing:1px; color:var(--accent-glow); margin-bottom:4px;">
+                  RETROSPECTIVE</div>
+                <div style="font-size:13px; font-weight:700; color:#60a5fa; margin-bottom:6px;">持續優化流程</div>
+                <div style="font-size:11px; color:var(--text-dim); line-height:1.5;">檢討協作流程，整理改善項目，回饋進下一輪 Sprint 規劃
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 4: NAS ─── -->
+  <div class="slide" id="slide-3">
+    <div class="grid-bg"></div>
+    <div class="glow-1"></div>
+    <div class="glow-2"></div>
+    <div class="cw">
+      <div class="sec-num anim-1">03 · 專案分享</div>
+      <div class="sec-title anim-2" contenteditable="false">NAS上的軟硬體整合服務</div>
+      <div class="sec-sub anim-3" contenteditable="false">NAS 私有雲平台上的 AI 相片分類、人臉辨識與語意搜尋</div>
+
+      <div class="nas-layout anim-4">
+        <!-- Left: Devices -->
+        <div class="nas-device">
+          <div class="nas-devices-row" style="align-items:center;">
+
+            <!-- NAS SVG (larger) -->
+            <div class="nas-svg-wrap nas-primary">
+              <svg width="140" height="252" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="10" width="160" height="220" rx="10" fill="#1a2744" stroke="#2d4a8a"
+                  stroke-width="1.5" />
+                <rect x="20" y="10" width="160" height="28" rx="10" fill="#0f1e38" stroke="#2d4a8a"
+                  stroke-width="1.5" />
+                <text x="100" y="30" fill="#60A5FA" font-size="10" font-family="Inter,sans-serif" font-weight="700"
+                  text-anchor="middle" letter-spacing="1.5">NAS Server</text>
+                <!-- Drive 1 -->
+                <rect x="35" y="52" width="130" height="36" rx="5" fill="#0d1b33" stroke="#1e3a6e" stroke-width="1" />
+                <rect x="40" y="57" width="120" height="26" rx="3" fill="#162036" stroke="#243d6b" stroke-width="0.8" />
+                <circle cx="152" cy="70" r="5" fill="none" stroke="#60A5FA" stroke-width="1.2" />
+                <text x="52" y="74" fill="#94A3B8" font-size="9" font-family="Inter,sans-serif">Drive 1</text>
+                <!-- Drive 2 -->
+                <rect x="35" y="97" width="130" height="36" rx="5" fill="#0d1b33" stroke="#1e3a6e" stroke-width="1" />
+                <rect x="40" y="102" width="120" height="26" rx="3" fill="#162036" stroke="#243d6b"
+                  stroke-width="0.8" />
+                <circle cx="152" cy="115" r="5" fill="none" stroke="#60A5FA" stroke-width="1.2" />
+                <text x="52" y="119" fill="#94A3B8" font-size="9" font-family="Inter,sans-serif">Drive 2</text>
+                <!-- Drive 3 -->
+                <rect x="35" y="142" width="130" height="36" rx="5" fill="#0d1b33" stroke="#1e3a6e" stroke-width="1" />
+                <rect x="40" y="147" width="120" height="26" rx="3" fill="#162036" stroke="#243d6b"
+                  stroke-width="0.8" />
+                <circle cx="152" cy="160" r="5" fill="none" stroke="#60A5FA" stroke-width="1.2" />
+                <text x="52" y="164" fill="#94A3B8" font-size="9" font-family="Inter,sans-serif">Drive 3</text>
+                <!-- Drive 4 -->
+                <rect x="35" y="187" width="130" height="36" rx="5" fill="#0d1b33" stroke="#1e3a6e" stroke-width="1" />
+                <rect x="40" y="192" width="120" height="26" rx="3" fill="#162036" stroke="#243d6b"
+                  stroke-width="0.8" />
+                <circle cx="152" cy="205" r="5" fill="none" stroke="#60A5FA" stroke-width="1.2" />
+                <text x="52" y="209" fill="#94A3B8" font-size="9" font-family="Inter,sans-serif">Drive 4</text>
+                <!-- Status LEDs -->
+                <circle cx="38" cy="24" r="3.5" fill="#10B981" opacity="0.9">
+                  <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2s" repeatCount="indefinite" />
+                </circle>
+                <circle cx="50" cy="24" r="3.5" fill="#3B82F6" opacity="0.7" />
+              </svg>
+              <div class="nas-model" style="font-size:11px; letter-spacing:3px;">TS-464</div>
+            </div>
+
+            <!-- Fork connection -->
+            <div style="display:flex; flex-direction:column; align-items:center; height:260px; position:relative;">
+              <!-- Label -->
+              <div
+                style="font-size:8px; color:var(--text-dim); letter-spacing:0.8px; white-space:nowrap; margin-bottom:6px;">
+                Wi-Fi / LAN</div>
+              <!-- Wi-Fi icon -->
+              <svg width="26" height="18" viewBox="0 0 28 18" fill="none" style="margin-bottom:6px;">
+                <path d="M2 10 Q14 1 26 10" stroke="#60A5FA" stroke-width="1.5" fill="none" stroke-linecap="round"
+                  opacity="0.9" />
+                <path d="M5 13 Q14 6 23 13" stroke="#60A5FA" stroke-width="1.5" fill="none" stroke-linecap="round"
+                  opacity="0.65" />
+                <path d="M8 16 Q14 11 20 16" stroke="#60A5FA" stroke-width="1.5" fill="none" stroke-linecap="round"
+                  opacity="0.4" />
+                <circle cx="14" cy="17" r="1.5" fill="#60A5FA" />
+              </svg>
+              <!-- SVG fork lines -->
+              <svg width="44" height="160" viewBox="0 0 44 160" fill="none">
+                <!-- vertical stem -->
+                <line x1="22" y1="0" x2="22" y2="80" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="4 3"
+                  opacity="0.6" />
+                <!-- branch to mobile (top) -->
+                <line x1="22" y1="36" x2="44" y2="36" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="4 3"
+                  opacity="0.55" />
+                <!-- branch to web (bottom) -->
+                <line x1="22" y1="80" x2="22" y2="124" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="4 3"
+                  opacity="0.6" />
+                <line x1="22" y1="124" x2="44" y2="124" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="4 3"
+                  opacity="0.55" />
+                <!-- dots -->
+                <circle cx="22" cy="36" r="3" fill="#3B82F6" opacity="0.8" />
+                <circle cx="22" cy="124" r="3" fill="#3B82F6" opacity="0.8" />
+              </svg>
+            </div>
+
+            <!-- Right col: Mobile + Web stacked -->
+            <div style="display:flex; flex-direction:column; gap:14px; align-items:center;">
+
+              <!-- Mobile SVG -->
+              <div class="nas-svg-wrap">
+                <svg width="66" height="132" viewBox="0 0 80 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="4" y="4" width="72" height="152" rx="14" fill="#1a2744" stroke="#2d4a8a"
+                    stroke-width="1.5" />
+                  <rect x="8" y="18" width="64" height="118" rx="8" fill="#0d1b33" stroke="#1e3a6e"
+                    stroke-width="0.8" />
+                  <rect x="26" y="8" width="28" height="8" rx="4" fill="#0f1e38" />
+                  <rect x="8" y="18" width="64" height="22" rx="8" fill="#162d52" />
+                  <text x="40" y="33" fill="#60A5FA" font-size="8" font-family="Inter,sans-serif" font-weight="700"
+                    text-anchor="middle" letter-spacing="0.5">QuMagie</text>
+                  <rect x="11" y="44" width="28" height="26" rx="4" fill="#1e3a6e" opacity="0.8" />
+                  <text x="25" y="61" fill="#60A5FA" font-size="11" text-anchor="middle">🌅</text>
+                  <rect x="41" y="44" width="28" height="26" rx="4" fill="#1e3a6e" opacity="0.8" />
+                  <text x="55" y="61" fill="#60A5FA" font-size="11" text-anchor="middle">👥</text>
+                  <rect x="11" y="73" width="28" height="26" rx="4" fill="#1e3a6e" opacity="0.8" />
+                  <text x="25" y="90" fill="#60A5FA" font-size="11" text-anchor="middle">🏖️</text>
+                  <rect x="41" y="73" width="28" height="26" rx="4" fill="#1e3a6e" opacity="0.8" />
+                  <text x="55" y="90" fill="#60A5FA" font-size="11" text-anchor="middle">🐶</text>
+                  <rect x="11" y="103" width="58" height="14" rx="7" fill="#132240" stroke="#1e3a6e"
+                    stroke-width="0.8" />
+                  <text x="22" y="114" fill="#94A3B8" font-size="7" font-family="Inter,sans-serif">搜尋相片...</text>
+                  <rect x="8" y="122" width="64" height="14" fill="#0f1e38" opacity="0.9" />
+                  <text x="22" y="132" fill="#94A3B8" font-size="9" text-anchor="middle">🏠</text>
+                  <text x="40" y="132" fill="#60A5FA" font-size="9" text-anchor="middle">📷</text>
+                  <text x="58" y="132" fill="#94A3B8" font-size="9" text-anchor="middle">👤</text>
+                  <rect x="30" y="140" width="20" height="4" rx="2" fill="#1e3a6e" />
+                  <circle cx="66" cy="12" r="2.5" fill="#10B981" opacity="0.9">
+                    <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2.5s" repeatCount="indefinite" />
+                  </circle>
+                </svg>
+                <div class="nas-model" style="font-size:10px;">Mobile App</div>
+              </div>
+
+              <!-- Web Browser SVG -->
+              <div class="nas-svg-wrap">
+                <svg width="120" height="86" viewBox="0 0 200 144" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Browser frame -->
+                  <rect x="0" y="0" width="200" height="144" rx="8" fill="#1a2744" stroke="#2d4a8a"
+                    stroke-width="1.5" />
+                  <!-- Title bar -->
+                  <rect x="0" y="0" width="200" height="26" rx="8" fill="#0f1e38" />
+                  <!-- Window dots -->
+                  <circle cx="14" cy="13" r="4" fill="#ef4444" opacity="0.8" />
+                  <circle cx="26" cy="13" r="4" fill="#f59e0b" opacity="0.8" />
+                  <circle cx="38" cy="13" r="4" fill="#10B981" opacity="0.8" />
+                  <!-- URL bar -->
+                  <rect x="50" y="6" width="110" height="14" rx="7" fill="#132240" stroke="#1e3a6e"
+                    stroke-width="0.8" />
+                  <text x="105" y="16.5" fill="#94A3B8" font-size="7" font-family="Inter,sans-serif"
+                    text-anchor="middle">qumagie.qnap.com</text>
+                  <!-- Toolbar separator -->
+                  <line x1="0" y1="26" x2="200" y2="26" stroke="#1e3a6e" stroke-width="0.8" />
+                  <!-- Left sidebar -->
+                  <rect x="0" y="26" width="36" height="118" fill="#0d1b33" />
+                  <line x1="36" y1="26" x2="36" y2="144" stroke="#1e3a6e" stroke-width="0.8" />
+                  <text x="18" y="44" fill="#94A3B8" font-size="9" text-anchor="middle">🏠</text>
+                  <text x="18" y="60" fill="#60A5FA" font-size="9" text-anchor="middle">📷</text>
+                  <text x="18" y="76" fill="#94A3B8" font-size="9" text-anchor="middle">🔍</text>
+                  <text x="18" y="92" fill="#94A3B8" font-size="9" text-anchor="middle">👥</text>
+                  <text x="18" y="108" fill="#94A3B8" font-size="9" text-anchor="middle">🤖</text>
+                  <!-- Search bar -->
+                  <rect x="42" y="30" width="152" height="14" rx="7" fill="#132240" stroke="#1e3a6e"
+                    stroke-width="0.8" />
+                  <text x="54" y="40" fill="#94A3B8" font-size="7" font-family="Inter,sans-serif">搜尋相片、人物、地點...</text>
+                  <!-- Photo grid (3×2) -->
+                  <rect x="42" y="50" width="44" height="38" rx="4" fill="#1e3a6e" opacity="0.85" />
+                  <text x="64" y="74" font-size="16" text-anchor="middle">🌅</text>
+                  <rect x="90" y="50" width="44" height="38" rx="4" fill="#1e3a6e" opacity="0.85" />
+                  <text x="112" y="74" font-size="16" text-anchor="middle">👨‍👩‍👧‍👦</text>
+                  <rect x="138" y="50" width="56" height="38" rx="4" fill="#1e3a6e" opacity="0.85" />
+                  <text x="166" y="74" font-size="16" text-anchor="middle">🏖️</text>
+                  <rect x="42" y="92" width="44" height="38" rx="4" fill="#1e3a6e" opacity="0.7" />
+                  <text x="64" y="116" font-size="16" text-anchor="middle">🐶</text>
+                  <rect x="90" y="92" width="44" height="38" rx="4" fill="#1e3a6e" opacity="0.7" />
+                  <text x="112" y="116" font-size="16" text-anchor="middle">🗻</text>
+                  <rect x="138" y="92" width="56" height="38" rx="4" fill="#1e3a6e" opacity="0.7" />
+                  <text x="166" y="116" font-size="16" text-anchor="middle">🎂</text>
+                </svg>
+                <div class="nas-model" style="font-size:10px;">Web UI</div>
+              </div>
+
+            </div><!-- end right col -->
+
+          </div>
+
+          <!-- Shared spec chips below both devices -->
+          <div class="nas-spec-chips">
+            <span class="tag tag-blue" style="font-size:11px;">Intel Celeron N5105</span>
+            <span class="tag tag-purple" style="font-size:11px;">iGPU (Intel UHD)</span>
+            <span class="tag" style="font-size:11px;">4-Bay</span>
+          </div>
+        </div>
+
+        <!-- Right: Info -->
+        <div class="nas-info-grid">
+          <div>
+            <div class="label">What is NAS</div>
+            <div class="value" contenteditable="false" style="font-size:14px;">
+              Network Attached Storage — 家用 / 企業私有雲儲存設備，集中管理影音、文件與備份，支援 App 生態擴充。
+            </div>
+          </div>
+          <div class="divider" style="margin:12px 0;"></div>
+          <div>
+            <div class="label" style="color:var(--accent-glow);">硬體 × 軟體共規劃</div>
+            <div style="display:flex; flex-direction:column; gap:12px; margin-top:10px;">
+              <div style="display:grid; grid-template-columns:130px 1fr; gap:12px; align-items:center;">
+                <div class="tag tag-blue" style="text-align:center; font-size:11.5px;" contenteditable="false">iGPU
+                  (Intel UHD)</div>
+                <div style="font-size:13px; color:var(--text-dim);" contenteditable="false">→ 本地 AI
+                  推論：人臉辨識、物件偵測（QuMagie）</div>
+              </div>
+              <div style="display:grid; grid-template-columns:130px 1fr; gap:12px; align-items:center;">
+                <div class="tag tag-purple" style="text-align:center; font-size:11.5px;" contenteditable="false">MMC
+                  API</div>
+                <div style="font-size:13px; color:var(--text-dim);" contenteditable="false">→ Semantic Search
+                  向量索引常駐記憶體</div>
+              </div>
+              <div style="display:grid; grid-template-columns:130px 1fr; gap:12px; align-items:center;">
+                <div class="tag tag-green" style="text-align:center; font-size:11.5px;" contenteditable="false">Edge
+                  Deployment</div>
+                <div style="font-size:13px; color:var(--text-dim);" contenteditable="false">→ 功能規劃前先確認硬體能力上限，避免
+                  over-spec</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:4px;">
+            <div class="card card-gold" style="padding:14px 18px;">
+              <div style="font-size:12.5px; color:var(--gold-light); line-height:1.7;" contenteditable="false">
+                在規劃每一個 AI 功能時，同步確認對應機種的 CPU、記憶體、GPU 規格，確保功能設計與硬體邊界一致。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 5: QuMagie ─── -->
+  <div class="slide" id="slide-4">
+    <div class="grid-bg"></div>
+    <div class="glow-1"></div>
+    <div class="glow-2"></div>
+    <div class="cw">
+      <div class="sec-num anim-1">04 · 專案分享</div>
+
+      <div class="qumagie-header anim-2">
+        <div class="qumagie-logo">📷</div>
+        <div>
+          <div class="qumagie-title" contenteditable="false">相片管理軟體 AI 功能</div>
+          <div class="qumagie-sub" contenteditable="false">QNAP AI-Powered Photo Management · NAS 上的智慧相簿</div>
+        </div>
+        <div style="margin-left:auto;">
+          <a class="demo-link" href="https://www.youtube.com/watch?v=DEMO_LINK" target="_blank"
+            style="font-size:12px; padding:8px 14px;">▶ Demo 影片</a>
+        </div>
+      </div>
+
+      <div class="qm-layout anim-3">
+
+        <!-- Left: Feature list -->
+        <div class="feat-list">
+          <div class="feat-row active" onclick="qmTab('face',this)">
+            <div class="feat-row-icon">👁️</div>
+            <div>
+              <div class="feat-row-name" contenteditable="false">人臉辨識</div>
+              <div class="feat-row-desc" contenteditable="false">iGPU 本地推論，自動標記相片中的人物，確保隱私不上雲端。</div>
+              <div style="margin-top:6px;"><span class="tag tag-blue" style="font-size:10px;">iGPU Accelerated</span>
+              </div>
+            </div>
+          </div>
+          <div class="feat-row" onclick="qmTab('ocr',this)">
+            <div class="feat-row-icon">📄</div>
+            <div>
+              <div class="feat-row-name" contenteditable="false">OCR 文字辨識</div>
+              <div class="feat-row-desc" contenteditable="false">從相片中擷取文字，支援收據、名片、文件掃描自動索引。</div>
+              <div style="margin-top:6px;"><span class="tag tag-gold" style="font-size:10px;">Text Extraction</span>
+              </div>
+            </div>
+          </div>
+          <div class="feat-row" onclick="qmTab('search',this)">
+            <div class="feat-row-icon">🔍</div>
+            <div>
+              <div class="feat-row-name" contenteditable="false">語意搜尋</div>
+              <div class="feat-row-desc" contenteditable="false">自然語言搜尋相片，串接 Qsirch API，定義 embedding 更新策略。</div>
+              <div style="margin-top:6px;"><span class="tag tag-purple" style="font-size:10px;">Qsirch API</span>
+              </div>
+            </div>
+          </div>
+          <div class="feat-row" onclick="nextSlide()"
+            style="cursor:pointer; border-color:rgba(16,185,129,0.25); position:relative;">
+            <div class="feat-row-icon">🤖</div>
+            <div style="flex:1;">
+              <div class="feat-row-name" contenteditable="false">AI Agent</div>
+              <div class="feat-row-desc" contenteditable="false">自然語言操作相簿：分類、搜尋、建立相冊。API 介面開放供 MCP server 呼叫，接入外部 LLM。
+              </div>
+              <div style="margin-top:6px;"><span class="tag tag-green" style="font-size:10px;">MCP Integration</span>
+              </div>
+            </div>
+            <div style="font-size:11px; color:#10B981; font-weight:600; white-space:nowrap; padding-left:8px;">→ 下一頁
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive demo panel -->
+        <div class="demo-panel">
+          <div class="demo-tabs">
+            <button class="demo-tab active" id="tab-face" onclick="qmTab('face',null)">👁️ 人臉辨識</button>
+            <button class="demo-tab" id="tab-ocr" onclick="qmTab('ocr',null)">📄 OCR</button>
+            <button class="demo-tab" id="tab-search" onclick="qmTab('search',null)">🔍 語意搜尋</button>
+          </div>
+
+          <!-- Tab: Face -->
+          <div class="demo-content active" id="demo-face">
+            <div id="face-main-view">
+              <div style="font-size:11px; color:var(--text-dim); margin-bottom:10px;">點擊「分析相片」，AI 自動偵測人物。點擊個別頭像可查看專屬相簿
+              </div>
+              <div class="face-grid">
+                <div class="face-photo"
+                  style="background-image:url('https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=300&h=300');"
+                  data-name="Alice"
+                  onclick="openFaceAlbum('Alice', 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=300&h=300')">
+                  <div class="face-box" style="inset: 12% 35% 65% 42%;"></div>
+                  <div class="face-label">Alice</div>
+                </div>
+                <div class="face-photo"
+                  style="background-image:url('https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=300&h=300');"
+                  data-name="Bob"
+                  onclick="openFaceAlbum('Bob', 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=300&h=300')">
+                  <div class="face-box" style="inset:12% 28% 42% 25%;"></div>
+                  <div class="face-label">Bob</div>
+                </div>
+                <div class="face-photo"
+                  style="background-image:url('https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=300&h=300');"
+                  data-name="Carol"
+                  onclick="openFaceAlbum('Carol', 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=300&h=300')">
+                  <div class="face-box" style="inset:10% 25% 32% 25%;"></div>
+                  <div class="face-label">Carol</div>
+                </div>
+                <div class="face-photo"
+                  style="background-image:url('https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=300&h=300');"
+                  data-name="Dave"
+                  onclick="openFaceAlbum('Dave', 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=300&h=300')">
+                  <div class="face-box" style="inset: 22% 38% 50% 38%;"></div>
+                  <div class="face-label">Dave</div>
+                </div>
+                <div class="face-photo"
+                  style="background-image:url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300&h=300');"
+                  data-name="Eve"
+                  onclick="openFaceAlbum('Eve', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300&h=300')">
+                  <div class="face-box" style="inset:30% 30% 28% 30%;"></div>
+                  <div class="face-label">Eve</div>
+                </div>
+                <div class="face-photo"
+                  style="background-image:url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=300&h=300');"
+                  data-name="Frank"
+                  onclick="openFaceAlbum('Frank', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=300&h=300')">
+                  <div class="face-box" style="inset:12% 22% 35% 22%;"></div>
+                  <div class="face-label">Frank</div>
+                </div>
+              </div>
+              <button class="face-btn" onclick="runFaceDetect()">
+                <span id="face-btn-icon">▶</span> 分析相片
+              </button>
+              <div class="face-result-bar" id="face-result"></div>
+            </div>
+
+            <!-- Face Album View -->
+            <div id="face-album-view" class="face-album-view">
+              <div class="face-album-header">
+                <button class="face-album-back" onclick="closeFaceAlbum()">← 返回</button>
+                <div class="face-album-title" id="album-name">專屬相簿</div>
+                <div class="face-album-count" id="album-count"></div>
+              </div>
+              <div class="album-grid" id="album-grid">
+                <!-- Javascript will populate photos here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: OCR -->
+          <div class="demo-content" id="demo-ocr">
+            <div style="font-size:11px; color:var(--text-dim); margin-bottom:10px;">點擊「擷取文字」，AI 自動在真實名片上框選識別並建立索引
+            </div>
+            <div class="ocr-photo-wrap" id="ocr-doc"
+              style="background:var(--primary-light); display:flex; align-items:center; justify-content:center; position:relative;">
+              <img src="part_51427_4487210_14994.jpg" alt="Business Card"
+                style="width:100%; height:100%; border-radius:4px; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+              <!-- 假設的名片版面位置框選 -->
+              <!-- 1. 公司名稱與 Logo -->
+              <div class="ocr-bbox" style="top:12%; left:14%; width:57%; height:11%;"></div>
+              <!-- 2. President -->
+              <div class="ocr-bbox" style="top:25%; left:14%; width:20%; height:6%;"></div>
+              <!-- 3. NPTU Logo Text -->
+              <div class="ocr-bbox" style="top:36%; left:70%; width:18%; height:6%;"></div>
+              <!-- 4. Address -->
+              <div class="ocr-bbox" style="top:43.5%; left:14%; width:75%; height:5.5%;"></div>
+              <!-- 5. Tel -->
+              <div class="ocr-bbox" style="top:50.5%; left:14%; width:48%; height:5.5%;"></div>
+              <!-- 6. Fax -->
+              <div class="ocr-bbox" style="top:56.5%; left:14%; width:38%; height:5.5%;"></div>
+              <!-- 7. Email -->
+              <div class="ocr-bbox" style="top:62.5%; left:14%; width:56%; height:5.5%;"></div>
+              <!-- 8. Website -->
+              <div class="ocr-bbox" style="top:68.5%; left:14%; width:34%; height:5.5%;"></div>
+            </div>
+            <button class="ocr-btn" onclick="runOCR()">
+              <span id="ocr-btn-icon">▶</span> 擷取文字
+            </button>
+            <div class="ocr-output" id="ocr-output">
+              📋 擷取結果：名片識別成功 ｜ 自動建立聯絡人：姓名、職稱、電話、Email 及公司地址
+            </div>
+          </div>
+
+          <!-- Tab: Semantic Search -->
+          <div class="demo-content" id="demo-search">
+            <div style="font-size:11px; color:var(--text-dim); margin-bottom:10px;">輸入自然語言，AI 語意比對相簿中的相片</div>
+            <div class="search-box">
+              <input class="search-input" id="search-input" placeholder="輸入描述，例如：海邊夕陽..."
+                onkeydown="if(event.key==='Enter')runSearch()" />
+              <button class="search-go" onclick="runSearch()">搜尋</button>
+            </div>
+            <div class="search-chips">
+              <span class="search-chip" onclick="setSearch('海邊夕陽')">海邊夕陽</span>
+              <span class="search-chip" onclick="setSearch('家族聚餐')">家族聚餐</span>
+              <span class="search-chip" onclick="setSearch('寵物')">寵物</span>
+              <span class="search-chip" onclick="setSearch('旅遊風景')">旅遊風景</span>
+              <span class="search-chip" onclick="setSearch('生日蛋糕')">生日蛋糕</span>
+            </div>
+            <div class="search-results" id="search-results">
+              <div class="search-empty" style="grid-column:span 4;">輸入關鍵字或點擊上方建議</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 6: MOBILE APP ─── -->
+  <div class="slide" id="slide-5">
+    <div class="grid-bg"></div>
+    <div class="glow-1"></div>
+    <div class="glow-2"></div>
+    <div class="cw">
+      <div class="sec-num anim-1">06 · 專案分享</div>
+      <div class="sec-title anim-2" contenteditable="false">Mobile App 整合</div>
+      <div class="sec-sub anim-3" contenteditable="false">All-in-One App 規劃 — 整合 QuMagie、MCP Agent、檔案管理於單一 App 生態
+      </div>
+
+      <div class="anim-4"
+        style="display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:start; margin-top:28px;">
+
+        <!-- Left: Planning context -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+
+          <div class="card" style="padding:16px 20px;">
+            <div
+              style="font-size:11px; letter-spacing:1.5px; color:var(--accent-glow); font-weight:600; margin-bottom:8px;">
+              PM SCOPE</div>
+            <div style="font-size:14px; font-weight:700; color:var(--text-bright); margin-bottom:6px;"
+              contenteditable="false">All-in-One App 整體規劃</div>
+            <div style="font-size:13px; color:var(--text-dim); line-height:1.65;" contenteditable="false">
+              負責 NAS mobile app 跨功能整合規劃，協調 QuMagie、File Station、AI Agent 等多個產品線在單一 App 內的 UX 一致性與功能優先序。
+            </div>
+          </div>
+
+          <!-- Feature planning rows -->
+          <div style="display:flex; flex-direction:column; gap:10px;">
+
+            <div
+              style="display:grid; grid-template-columns:28px 1fr; gap:12px; align-items:start; padding:12px 16px; background:var(--surface); border:1px solid rgba(16,185,129,0.2); border-radius:10px;">
+              <div style="font-size:18px;">🤖</div>
+              <div>
+                <div style="font-size:13px; font-weight:700; color:var(--text-bright);" contenteditable="false">MCP
+                  Agent in Mobile</div>
+                <div style="font-size:12px; color:var(--text-dim); margin-top:3px;" contenteditable="false">在 App 內呼叫
+                  MCP server，自然語言操作 NAS 相片與檔案，無需切換介面</div>
+                <div style="margin-top:6px;"><span class="tag tag-green" style="font-size:10px;">MCP
+                    Integration</span></div>
+              </div>
+            </div>
+
+            <div
+              style="display:grid; grid-template-columns:28px 1fr; gap:12px; align-items:start; padding:12px 16px; background:var(--surface); border:1px solid var(--border); border-radius:10px;">
+              <div style="font-size:18px;">📷</div>
+              <div>
+                <div style="font-size:13px; font-weight:700; color:var(--text-bright);" contenteditable="false">
+                  QuMagie Mobile</div>
+                <div style="font-size:12px; color:var(--text-dim); margin-top:3px;" contenteditable="false">
+                  相片瀏覽、人臉辨識結果展示、語意搜尋、AI 相冊建立</div>
+                <div style="margin-top:6px;"><span class="tag tag-blue" style="font-size:10px;">iGPU AI on NAS</span>
+                </div>
+              </div>
+            </div>
+
+            <div
+              style="display:grid; grid-template-columns:28px 1fr; gap:12px; align-items:start; padding:12px 16px; background:var(--surface); border:1px solid rgba(251,191,36,0.25); border-radius:10px;">
+              <div style="font-size:18px;">🔄</div>
+              <div>
+                <div style="font-size:13px; font-weight:700; color:var(--text-bright);" contenteditable="false">Scrum
+                  & 跨功能交付</div>
+                <div style="font-size:12px; color:var(--text-dim); margin-top:3px;" contenteditable="false">進行 Sprint
+                  規劃、跨部門協作（Dev、QA、UI/UX），確保多功能模組如期整合上線</div>
+                <div style="margin-top:6px;"><span class="tag"
+                    style="font-size:10px; border-color:rgba(251,191,36,0.4); color:rgb(251,191,36);">Agile /
+                    Scrum</span></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Right: Mobile mockup with tabs -->
+        <div style="display:flex; flex-direction:column; align-items:center; gap:16px;">
+
+          <!-- Tab switcher -->
+          <div style="display:flex; gap:8px;">
+            <button class="demo-tab active" id="mob-tab-login" onclick="mobTab('login')"
+              style="font-size:11px; padding:7px 14px;">Login</button>
+            <button class="demo-tab" id="mob-tab-agent" onclick="mobTab('agent')"
+              style="font-size:11px; padding:7px 14px;">AI Agent</button>
+            <button class="demo-tab" id="mob-tab-qumagie" onclick="mobTab('qumagie')"
+              style="font-size:11px; padding:7px 14px;">Photo Management</button>
+          </div>
+
+          <!-- Phone wrapper -->
+          <div id="mob-phone-wrapper" style="position:relative; width:200px;">
+            <svg width="200" height="390" viewBox="0 0 200 390" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Phone body -->
+              <rect x="6" y="6" width="188" height="378" rx="28" fill="#1a2744" stroke="#2d4a8a" stroke-width="2" />
+              <!-- Screen area -->
+              <rect x="12" y="44" width="176" height="302" rx="6" fill="#0d1b33" />
+              <!-- Notch -->
+              <rect x="74" y="14" width="52" height="14" rx="7" fill="#0f1e38" />
+              <!-- Home indicator -->
+              <rect x="76" y="358" width="48" height="5" rx="2.5" fill="#1e3a6e" />
+              <!-- Status bar -->
+              <circle cx="170" cy="24" r="3" fill="#10B981" opacity="0.9">
+                <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2s" repeatCount="indefinite" />
+              </circle>
+            </svg>
+
+            <!-- QuMagie screen -->
+            <div id="mob-screen-qumagie"
+              style="position:absolute; top:44px; left:12px; width:176px; height:302px; border-radius:6px; overflow:hidden; background:#0d1b33;">
+              <!-- Header -->
+              <div style="background:#162d52; padding:10px 12px 8px; border-bottom:1px solid #1e3a6e;">
+                <div style="font-size:11px; font-weight:700; color:#60A5FA; letter-spacing:0.5px;">QuMagie</div>
+                <div style="display:flex; gap:6px; margin-top:6px;">
+                  <div
+                    style="flex:1; background:#132240; border:1px solid #1e3a6e; border-radius:12px; padding:4px 8px; font-size:9px; color:#94A3B8;">
+                    搜尋相片...</div>
+                  <div style="font-size:14px;">🔍</div>
+                </div>
+              </div>
+              <!-- Face strip -->
+              <div style="padding:8px 10px 4px; display:flex; gap:8px; align-items:center;">
+                <div style="font-size:8px; color:#94A3B8; white-space:nowrap;">人物</div>
+                <div style="display:flex; gap:6px; overflow:hidden;">
+                  <div style="text-align:center;">
+                    <div
+                      style="width:32px;height:32px;border-radius:50%;background:#1e3a6e;border:2px solid #3B82F6;display:flex;align-items:center;justify-content:center;font-size:14px;">
+                      🧑</div>
+                    <div style="font-size:7px;color:#94A3B8;margin-top:2px;">Alice</div>
+                  </div>
+                  <div style="text-align:center;">
+                    <div
+                      style="width:32px;height:32px;border-radius:50%;background:#1e3a6e;border:1px solid #1e3a6e;display:flex;align-items:center;justify-content:center;font-size:14px;">
+                      👩</div>
+                    <div style="font-size:7px;color:#94A3B8;margin-top:2px;">Bob</div>
+                  </div>
+                  <div style="text-align:center;">
+                    <div
+                      style="width:32px;height:32px;border-radius:50%;background:#1e3a6e;border:1px solid #1e3a6e;display:flex;align-items:center;justify-content:center;font-size:14px;">
+                      🧓</div>
+                    <div style="font-size:7px;color:#94A3B8;margin-top:2px;">Carol</div>
+                  </div>
+                </div>
+              </div>
+              <!-- Photo grid -->
+              <div style="padding:4px 10px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px;">
+                <div
+                  style="aspect-ratio:1;border-radius:4px;background:#1e3a6e;display:flex;align-items:center;justify-content:center;font-size:18px;">
+                  🌅</div>
+                <div
+                  style="aspect-ratio:1;border-radius:4px;background:#1e3a6e;display:flex;align-items:center;justify-content:center;font-size:18px;">
+                  🏖️</div>
+                <div
+                  style="aspect-ratio:1;border-radius:4px;background:#1e3a6e;display:flex;align-items:center;justify-content:center;font-size:18px;">
+                  🎂</div>
+                <div
+                  style="aspect-ratio:1;border-radius:4px;background:#1e3a6e;display:flex;align-items:center;justify-content:center;font-size:18px;">
+                  🐶</div>
+                <div
+                  style="aspect-ratio:1;border-radius:4px;background:#1e3a6e;display:flex;align-items:center;justify-content:center;font-size:18px;">
+                  🗻</div>
+                <div
+                  style="aspect-ratio:1;border-radius:4px;background:#1e3a6e;display:flex;align-items:center;justify-content:center;font-size:18px;">
+                  👨‍👩‍👧</div>
+              </div>
+              <!-- Bottom nav -->
+              <div
+                style="position:absolute;bottom:0;left:0;right:0;background:#0f1e38;border-top:1px solid #1e3a6e;display:flex;padding:6px 0;">
+                <div style="flex:1;text-align:center;font-size:16px;">🏠</div>
+                <div style="flex:1;text-align:center;font-size:16px;opacity:0.4;">📷</div>
+                <div style="flex:1;text-align:center;font-size:16px;opacity:0.4;">🤖</div>
+                <div style="flex:1;text-align:center;font-size:16px;opacity:0.4;">📁</div>
+                <div style="flex:1;text-align:center;font-size:16px;opacity:0.4;">👤</div>
+              </div>
+            </div>
+
+            <!-- AI Agent screen -->
+            <div id="mob-screen-agent"
+              style="display:none; position:absolute; top:44px; left:12px; width:176px; height:302px; border-radius:6px; overflow:hidden; background:#0d1b33;">
+              <div style="background:#0f2318; padding:10px 12px 8px; border-bottom:1px solid rgba(16,185,129,0.2);">
+                <div style="font-size:11px; font-weight:700; color:#10B981; letter-spacing:0.5px;">AI Assistant</div>
+                <div style="font-size:9px; color:#94A3B8; margin-top:2px;">Powered by MCP + QuMagie API</div>
+              </div>
+              <!-- Chat messages -->
+              <div style="padding:10px; display:flex; flex-direction:column; gap:8px; height:220px; overflow:hidden;">
+                <div
+                  style="align-self:flex-end; background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3); border-radius:10px 10px 2px 10px; padding:7px 10px; font-size:9px; color:#93C5FD; max-width:80%;">
+                  找去年家族旅遊的照片
+                </div>
+                <div
+                  style="align-self:flex-start; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.2); border-radius:10px 10px 10px 2px; padding:7px 10px; font-size:9px; color:#6ee7b7; max-width:90%;">
+                  ✅ 透過 QuMagie API 找到 23 張，已標記「家族旅遊 2023」
+                </div>
+                <div
+                  style="align-self:flex-end; background:rgba(59,130,246,0.15); border:1px solid rgba(59,130,246,0.3); border-radius:10px 10px 2px 10px; padding:7px 10px; font-size:9px; color:#93C5FD; max-width:80%;">
+                  幫我建立相冊
+                </div>
+                <div
+                  style="align-self:flex-start; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.2); border-radius:10px 10px 10px 2px; padding:7px 10px; font-size:9px; color:#6ee7b7; max-width:90%;">
+                  ✅ 相冊「家族旅遊 2023」已建立，含 23 張相片
+                </div>
+              </div>
+              <!-- Input bar -->
+              <div
+                style="position:absolute;bottom:0;left:0;right:0;background:#0f1e38;border-top:1px solid rgba(16,185,129,0.2);padding:8px 10px;display:flex;gap:6px;align-items:center;">
+                <div
+                  style="flex:1;background:#132240;border:1px solid #1e3a6e;border-radius:12px;padding:5px 10px;font-size:9px;color:#94A3B8;">
+                  輸入指令...</div>
+                <div style="font-size:14px;">🎙️</div>
+              </div>
+            </div>
+
+            <!-- Files screen -->
+            <div id="mob-screen-files"
+              style="display:none; position:absolute; top:44px; left:12px; width:176px; height:302px; border-radius:6px; overflow:hidden; background:#0d1b33;">
+              <div style="background:#162036; padding:10px 12px 8px; border-bottom:1px solid #1e3a6e;">
+                <div style="font-size:11px; font-weight:700; color:#94A3B8; letter-spacing:0.5px;">File Station</div>
+              </div>
+              <div style="padding:8px 10px; display:flex; flex-direction:column; gap:2px;">
+                <div
+                  style="display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:6px; background:rgba(255,255,255,0.03);">
+                  <div style="font-size:16px;">📁</div>
+                  <div>
+                    <div style="font-size:10px; color:var(--text);">Photos</div>
+                    <div style="font-size:8px;color:#94A3B8;">2,341 files · 18.4 GB</div>
+                  </div>
+                </div>
+                <div
+                  style="display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:6px; background:rgba(255,255,255,0.03);">
+                  <div style="font-size:16px;">📁</div>
+                  <div>
+                    <div style="font-size:10px; color:var(--text);">Documents</div>
+                    <div style="font-size:8px;color:#94A3B8;">450 files · 3.2 GB</div>
+                  </div>
+                </div>
+                <div
+                  style="display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:6px; background:rgba(255,255,255,0.03);">
+                  <div style="font-size:16px;">🎬</div>
+                  <div>
+                    <div style="font-size:10px; color:var(--text);">Videos</div>
+                    <div style="font-size:8px;color:#94A3B8;">87 files · 64.1 GB</div>
+                  </div>
+                </div>
+                <div
+                  style="display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:6px; background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.15);">
+                  <div style="font-size:16px;">🔄</div>
+                  <div>
+                    <div style="font-size:10px; color:#60A5FA;">Auto Backup</div>
+                    <div style="font-size:8px;color:#94A3B8;">最後同步 2 分鐘前</div>
+                  </div>
+                </div>
+              </div>
+              <!-- Bottom nav -->
+              <div
+                style="position:absolute;bottom:0;left:0;right:0;background:#0f1e38;border-top:1px solid #1e3a6e;display:flex;padding:6px 0;">
+                <div style="flex:1;text-align:center;font-size:16px;opacity:0.4;">🏠</div>
+                <div style="flex:1;text-align:center;font-size:16px;opacity:0.4;">📷</div>
+                <div style="flex:1;text-align:center;font-size:16px;opacity:0.4;">🤖</div>
+                <div style="flex:1;text-align:center;font-size:16px;">📁</div>
+                <div style="flex:1;text-align:center;font-size:16px;opacity:0.4;">👤</div>
+              </div>
+            </div>
+
+          </div><!-- end phone wrapper -->
+
+          <!-- Login iframe (shown when login tab active) -->
+          <div id="mob-screen-login-wrap" style="display:none; flex-direction:column; align-items:center; gap:8px;">
+            <div style="
+                width:220px; height:476px;
+                border-radius:28px; overflow:hidden;
+                border:2px solid rgba(59,130,246,0.25);
+                box-shadow:0 0 24px rgba(59,130,246,0.1);
+                position:relative;
+              ">
+              <iframe src="figma-login-states/app-flow.html"
+                style="width:390px; height:844px; border:none; transform:scale(0.564); transform-origin:top left; pointer-events:auto;"
+                scrolling="no" title="App Flow"></iframe>
+            </div>
+            <div style="font-size:10px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase;">Login →
+              Workspace → Dashboard · 可互動</div>
+          </div>
+
+          <!-- Agent iframe (shown when AI Agent tab active) -->
+          <div id="mob-screen-agent-wrap" style="display:none; flex-direction:column; align-items:center; gap:8px;">
+            <div style="
+                width:220px; height:476px;
+                border-radius:28px; overflow:hidden;
+                border:2px solid rgba(79,110,247,0.3);
+                box-shadow:0 0 28px rgba(79,110,247,0.15);
+                position:relative;
+              ">
+              <iframe src="figma-login-states/app-flow.html#qupilot"
+                style="width:390px; height:844px; border:none; transform:scale(0.564); transform-origin:top left; pointer-events:auto;"
+                scrolling="no" title="QuPilot AI Agent"></iframe>
+            </div>
+            <div style="font-size:10px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase;">QuPilot
+              AI Agent · 可互動聊天</div>
+          </div>
+
+          <!-- QuMagie iframe (shown when Photo Mgmt tab active) -->
+          <div id="mob-screen-qumagie-wrap" style="display:none; flex-direction:column; align-items:center; gap:8px;">
+            <div style="
+                width:220px; height:476px;
+                border-radius:28px; overflow:hidden;
+                border:2px solid rgba(0,102,255,0.2);
+                box-shadow:0 0 24px rgba(0,102,255,0.1);
+                position:relative; background:#fff;
+              ">
+              <iframe src="figma-login-states/qumagie-flow.html"
+                style="width:390px; height:844px; border:none; transform:scale(0.564); transform-origin:top left; pointer-events:auto;"
+                scrolling="no" title="QuMagie Photo Mgmt"></iframe>
+            </div>
+            <div style="font-size:10px; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase;">QuMagie
+              · 點頭像進入人臉相簿</div>
+          </div>
+
+        </div><!-- end right col -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SLIDE 8: WHY ─── -->
+  <div class="slide" id="slide-7">
+    <div class="grid-bg"></div>
+    <div class="glow-1"></div>
+    <div class="glow-2"></div>
+    <div class="cw">
+      <div class="sec-num anim-1">07 · Skills</div>
+      <div class="sec-title anim-2" contenteditable="false">Tech · AI · PM Skills</div>
+      <div class="sec-sub anim-3" contenteditable="false">技術深度 × AI 工具實戰 × 產品交付能力</div>
+
+      <div class="why-grid anim-4">
+        <div class="why-card card-blue">
+          <div class="why-card-icon">⚙️</div>
+          <div class="why-card-title" contenteditable="false">Tech Skills</div>
+          <div class="why-card-desc" contenteditable="false">
+            有一定技術基礎，能讀懂架構設計、與工程師討論實作細節。
+          </div>
+          <div class="skill-chips">
+            <span class="chip chip-blue">SQL</span>
+            <span class="chip chip-blue">Git</span>
+            <span class="chip chip-blue">CCNA</span>
+            <span class="chip chip-blue">Python</span>
+            <span class="chip chip-blue">Linux CLI</span>
+            <span class="chip chip-blue">REST API</span>
+          </div>
+        </div>
+        <div class="why-card card-purple">
+          <div class="why-card-icon">🤖</div>
+          <div class="why-card-title" contenteditable="false">AI Tools</div>
+          <div class="why-card-desc" contenteditable="false">
+            日常使用 AI 工具輔助產品設計與開發，也有 AI 功能規劃與串接的實務經驗。
+          </div>
+          <div class="skill-chips">
+            <span class="chip chip-purple">Claude Code</span>
+            <span class="chip chip-purple">Cursor</span>
+            <span class="chip chip-purple">Antigravity</span>
+            <span class="chip chip-purple">MCP 串接</span>
+            <span class="chip chip-purple">LLM Prompting</span>
+            <span class="chip chip-purple">Figma AI</span>
+          </div>
+        </div>
+        <div class="why-card card-gold">
+          <div class="why-card-icon">📋</div>
+          <div class="why-card-title" contenteditable="false">PM Skills</div>
+          <div class="why-card-desc" contenteditable="false">
+            參與過完整的產品週期，從需求訪談到上線追蹤，有金融與消費性產品雙邊背景。
+          </div>
+          <div class="skill-chips">
+            <span class="chip chip-gold">Scrum / Agile</span>
+            <span class="chip chip-gold">PRD 撰寫</span>
+            <span class="chip chip-gold">Jira</span>
+            <span class="chip chip-gold">Figma</span>
+            <span class="chip chip-gold">跨部門協作</span>
+            <span class="chip chip-gold">OKR 追蹤</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="closing-bar anim-5">
+        Tech Foundation + AI 實戰 + PM 交付力 →
+        <span>三維技能全端覆蓋 AI TPM 職責</span>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /slides-container -->
+
+  <!-- Nav -->
+  <div id="nav">
+    <button class="nav-btn" onclick="prevSlide()">←</button>
+    <div class="nav-dots" id="dots"></div>
+    <div id="slide-counter">1 / 7</div>
+    <button class="nav-btn" onclick="nextSlide()">→</button>
+  </div>
+
+  <!-- Overview -->
+  <div id="overview">
+    <div class="ov-title">SLIDE OVERVIEW — 點擊跳轉</div>
+    <div class="ov-grid" id="ov-grid"></div>
+    <div class="ov-close-hint">按 O 或 ESC 關閉</div>
+  </div>
+
+  <script>
+    const SLIDES = [
+      { num: '00', name: '封面', desc: 'TE SHIN (DAYCE), LU · 應徵永豐 AI TPM' },
+      { num: '01', name: '職涯旅程', desc: 'KGI Bank → QNAP 網通 → QNAP NAS AI' },
+      { num: '02', name: 'Project Approach', desc: '我怎麼帶一個專案 · 市場研究到交付' },
+      { num: '03', name: '相片管理 AI 功能', desc: 'AI 相片分類 · 人臉辨識 · 語意搜尋' },
+      { num: '04', name: 'QuMagie', desc: 'Computer Vision · Semantic Search · AI Agent' },
+      { num: '05', name: 'Mobile App PM', desc: 'All-in-One App · QuMagie × MCP × 檔案管理' },
+      { num: '06', name: 'Skills', desc: 'Tech · AI Skills · PM Skills 三維技能' },
+    ];
+
+    let current = 0;
+    const total = SLIDES.length;
+
+    // Build dots
+    const dotsEl = document.getElementById('dots');
+    SLIDES.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.onclick = () => goToSlide(i);
+      dotsEl.appendChild(d);
+    });
+
+    // Build overview grid
+    const ovGrid = document.getElementById('ov-grid');
+    SLIDES.forEach((s, i) => {
+      const t = document.createElement('div');
+      t.className = 'ov-thumb' + (i === 0 ? ' ov-active' : '');
+      t.innerHTML = `<div class="ov-num">${s.num}</div><div class="ov-name">${s.name}</div><div class="ov-desc">${s.desc}</div>`;
+      t.onclick = () => { goToSlide(i); toggleOverview(); };
+      ovGrid.appendChild(t);
+    });
+
+    function goToSlide(n) {
+      const slides = document.querySelectorAll('.slide');
+      slides[current].classList.remove('active');
+      slides[current].classList.add('exit');
+      setTimeout(() => slides[current].classList.remove('exit'), 600);
+      current = (n + total) % total;
+      slides[current].classList.add('active');
+      // reset animations
+      slides[current].querySelectorAll('[class*="anim-"]').forEach(el => {
+        el.style.animation = 'none';
+        el.offsetHeight;
+        el.style.animation = '';
+      });
+      updateUI();
+    }
+
+    function nextSlide() { goToSlide(current + 1); }
+    function prevSlide() { goToSlide(current - 1); }
+
+    function updateUI() {
+      document.getElementById('slide-counter').textContent = `${current + 1} / ${total}`;
+      document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+      document.querySelectorAll('.ov-thumb').forEach((t, i) => t.classList.toggle('ov-active', i === current));
+    }
+
+    // Overview toggle
+    let ovOpen = false;
+    function toggleOverview() {
+      ovOpen = !ovOpen;
+      document.getElementById('overview').classList.toggle('visible', ovOpen);
+    }
+
+    // Edit mode
+    let editMode = false;
+    function toggleEdit() {
+      editMode = !editMode;
+      document.body.classList.toggle('edit-mode', editMode);
+      document.getElementById('edit-badge').classList.toggle('visible', editMode);
+      document.querySelectorAll('[contenteditable]').forEach(el => {
+        el.setAttribute('contenteditable', editMode ? 'true' : 'false');
+      });
+    }
+
+    // ── Mobile App tab switcher ──
+    function mobTab(name) {
+      ['login', 'agent', 'qumagie'].forEach(n => {
+        document.getElementById('mob-tab-' + n)?.classList.toggle('active', n === name);
+      });
+      const wraps = { login: 'mob-screen-login-wrap', agent: 'mob-screen-agent-wrap', qumagie: 'mob-screen-qumagie-wrap' };
+      Object.entries(wraps).forEach(([tab, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = (tab === name) ? 'flex' : 'none';
+      });
+      // hide legacy phone wrapper (no longer used)
+      const phone = document.getElementById('mob-phone-wrapper');
+      if (phone) phone.style.display = 'none';
+    }
+    // Listen for QuPilot navigation from iframe → switch to Agent tab
+    window.addEventListener('message', function (e) {
+      if (e.data && e.data.action === 'switchTab' && e.data.tab) {
+        mobTab(e.data.tab);
+      }
+    });
+    // init: show login tab by default on slide load
+    document.addEventListener('DOMContentLoaded', () => mobTab('login'));
+
+    // ── QuMagie interactive demo ──
+    function qmTab(name, rowEl) {
+      // update left feature rows
+      document.querySelectorAll('.feat-row').forEach(r => r.classList.remove('active'));
+      if (rowEl) rowEl.classList.add('active');
+      else {
+        const map = { face: 0, ocr: 1, search: 2 };
+        document.querySelectorAll('.feat-row')[map[name]]?.classList.add('active');
+      }
+      // update tabs
+      document.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + name)?.classList.add('active');
+      // update content
+      document.querySelectorAll('.demo-content').forEach(c => c.classList.remove('active'));
+      document.getElementById('demo-' + name)?.classList.add('active');
+    }
+
+    let faceDetected = false;
+    function runFaceDetect() {
+      faceDetected = !faceDetected;
+      document.querySelectorAll('#demo-face .face-box').forEach((b, i) => {
+        setTimeout(() => b.classList.toggle('show', faceDetected), i * 80);
+      });
+      document.querySelectorAll('#demo-face .face-label').forEach((l, i) => {
+        setTimeout(() => l.classList.toggle('show', faceDetected), i * 80 + 100);
+      });
+      const btn = document.getElementById('face-btn-icon');
+      const res = document.getElementById('face-result');
+      if (faceDetected) {
+        btn.textContent = '✕';
+        setTimeout(() => {
+          res.textContent = '✅ 偵測到 6 張人臉 — Alice, Bob, Carol, Dave, Eve, Frank｜本地 iGPU 推論，0 資料上雲';
+        }, 600);
+      } else {
+        btn.textContent = '▶';
+        res.textContent = '';
+      }
+    }
+
+    const albumPool = [
+      'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=300&h=300',
+      'https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&q=80&w=300&h=300',
+      'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&q=80&w=300&h=300',
+      'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&q=80&w=300&h=300',
+      'https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&q=80&w=300&h=300',
+      'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&q=80&w=300&h=300',
+      'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&q=80&w=300&h=300',
+      'https://images.unsplash.com/photo-1506197603052-3cc9c3a201bd?auto=format&fit=crop&q=80&w=300&h=300'
+    ];
+
+    function openFaceAlbum(name, faceUrl) {
+      document.getElementById('face-main-view').style.display = 'none';
+      document.getElementById('face-album-view').classList.add('show');
+      document.getElementById('album-name').textContent = name + ' 的專屬相簿';
+
+      const grid = document.getElementById('album-grid');
+      grid.innerHTML = '';
+
+      const totalPhotos = Math.floor(Math.random() * 3) + 5;
+      document.getElementById('album-count').textContent = totalPhotos + ' 張成功辨識';
+
+      const shuffled = albumPool.sort(() => 0.5 - Math.random()).slice(0, totalPhotos - 1);
+      shuffled.splice(Math.floor(Math.random() * shuffled.length), 0, faceUrl);
+
+      shuffled.forEach((url, i) => {
+        const d = document.createElement('div');
+        d.className = 'album-photo';
+        d.style.backgroundImage = `url('${url}')`;
+        grid.appendChild(d);
+        setTimeout(() => d.classList.add('show'), i * 80);
+      });
+    }
+
+    function closeFaceAlbum() {
+      document.getElementById('face-album-view').classList.remove('show');
+      document.getElementById('face-main-view').style.display = 'block';
+    }
+
+    let ocrDone = false;
+    function runOCR() {
+      ocrDone = !ocrDone;
+      document.querySelectorAll('#ocr-doc .ocr-bbox').forEach((b, i) => {
+        setTimeout(() => b.classList.toggle('show', ocrDone), i * 120);
+      });
+      const out = document.getElementById('ocr-output');
+      const btn = document.getElementById('ocr-btn-icon');
+      if (ocrDone) {
+        btn.textContent = '✕';
+        setTimeout(() => out.classList.add('show'), 400);
+      } else {
+        btn.textContent = '▶';
+        out.classList.remove('show');
+      }
+    }
+
+    const searchData = {
+      '海邊夕陽': [['https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&q=80&w=300&h=300', '97%'], ['https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&q=80&w=300&h=300', '91%'], ['https://images.unsplash.com/photo-1471922694854-ff1b63b20054?auto=format&fit=crop&q=80&w=300&h=300', '85%'], ['https://images.unsplash.com/photo-1495954484750-af469f2f9be5?auto=format&fit=crop&q=80&w=300&h=300', '78%']],
+      '家族聚餐': [['https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&q=80&w=300&h=300', '96%'], ['https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&q=80&w=300&h=300', '88%'], ['https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&q=80&w=300&h=300', '82%'], ['https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&q=80&w=300&h=300', '74%']],
+      '寵物': [['https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&q=80&w=300&h=300', '95%'], ['https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&q=80&w=300&h=300', '90%'], ['https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&q=80&w=300&h=300', '84%'], ['https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?auto=format&fit=crop&q=80&w=300&h=300', '76%']],
+      '旅遊風景': [['https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&q=80&w=300&h=300', '94%'], ['https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&q=80&w=300&h=300', '89%'], ['https://images.unsplash.com/photo-1506197603052-3cc9c3a201bd?auto=format&fit=crop&q=80&w=300&h=300', '83%'], ['https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&q=80&w=300&h=300', '77%']],
+      '生日蛋糕': [['https://images.unsplash.com/photo-1562777717-b6aff3af3657?auto=format&fit=crop&q=80&w=300&h=300', '98%'], ['https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&q=80&w=300&h=300', '91%'], ['https://images.unsplash.com/photo-1621303837174-89787a7d4729?auto=format&fit=crop&q=80&w=300&h=300', '85%'], ['https://images.unsplash.com/photo-1535254973040-607b474cb50d?auto=format&fit=crop&q=80&w=300&h=300', '79%']],
+    };
+    function setSearch(q) {
+      document.getElementById('search-input').value = q;
+      runSearch();
+    }
+    function runSearch() {
+      const q = document.getElementById('search-input').value.trim();
+      const container = document.getElementById('search-results');
+      container.innerHTML = '';
+      const data = searchData[q];
+      if (!data) {
+        container.innerHTML = '<div class="search-empty" style="grid-column:span 4;">找不到符合的相片，試試其他關鍵字</div>';
+        return;
+      }
+      data.forEach(([imgUrl, score], i) => {
+        const d = document.createElement('div');
+        d.className = 'search-result';
+        d.style.backgroundImage = `url('${imgUrl}')`;
+        d.innerHTML = `<div class="search-result-score">${score}</div>`;
+        container.appendChild(d);
+        setTimeout(() => d.classList.add('show'), i * 90);
+      });
+    }
+
+    // Keyboard
+    document.addEventListener('keydown', e => {
+      if (document.querySelector('[contenteditable="true"]:focus')) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+      if (e.key === 'o' || e.key === 'O') toggleOverview();
+      if (e.key === 'e' || e.key === 'E') toggleEdit();
+      if (e.key === 'Escape' && ovOpen) toggleOverview();
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dayce Lu — 永豐金控 AI 實驗組 PM</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0A1628;
+            --primary-light: #132240;
+            --accent: #3B82F6;
+            --accent-glow: #60A5FA;
+            --accent-secondary: #8B5CF6;
+            --gold: #F59E0B;
+            --gold-light: #FBBF24;
+            --text: #E2E8F0;
+            --text-dim: #94A3B8;
+            --text-bright: #F8FAFC;
+            --surface: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.08);
+            --green: #10B981;
+            --red: #EF4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background: var(--primary);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Slide Container */
+        .slides-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 80px;
+            opacity: 0;
+            transform: translateX(60px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+            background: var(--primary);
+            overflow: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: all;
+        }
+
+        .slide.exit {
+            opacity: 0;
+            transform: translateX(-60px);
+        }
+
+        /* Background Effects */
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -30%;
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.06) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .slide::after {
+            content: '';
+            position: absolute;
+            bottom: -40%;
+            left: -20%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.04) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Grid Background */
+        .grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+
+        /* ===== COVER SLIDE ===== */
+        .cover-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .cover-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 100px;
+            padding: 8px 20px;
+            font-size: 13px;
+            color: var(--accent-glow);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 32px;
+            animation: fadeInUp 0.8s ease both;
+        }
+
+        .cover-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .cover-name {
+            font-size: 64px;
+            font-weight: 800;
+            letter-spacing: -2px;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--text-bright), var(--accent-glow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeInUp 0.8s ease 0.1s both;
+        }
+
+        .cover-subtitle {
+            font-size: 20px;
+            color: var(--text-dim);
+            font-weight: 400;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .cover-tags {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease 0.3s both;
+        }
+
+        .cover-tag {
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .cover-tag.highlight {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.3);
+            color: var(--accent-glow);
+        }
+
+        .cover-target {
+            margin-top: 48px;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(245, 158, 11, 0.05));
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-radius: 12px;
+            font-size: 16px;
+            color: var(--gold-light);
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+
+        /* ===== SECTION TITLES ===== */
+        .section-number {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 42px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 8px;
+            color: var(--text-bright);
+        }
+
+        .section-subtitle {
+            font-size: 16px;
+            color: var(--text-dim);
+            margin-bottom: 48px;
+        }
+
+        /* ===== CONTENT LAYOUTS ===== */
+        .content-wrapper {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+
+        .three-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            background: rgba(255, 255, 255, 0.07);
+            transform: translateY(-2px);
+        }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+
+        .card-icon.blue {
+            background: rgba(59, 130, 246, 0.15);
+        }
+
+        .card-icon.purple {
+            background: rgba(139, 92, 246, 0.15);
+        }
+
+        .card-icon.gold {
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        .card-icon.green {
+            background: rgba(16, 185, 129, 0.15);
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-bright);
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.7;
+        }
+
+        /* Timeline */
+        .timeline-item {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 32px;
+            position: relative;
+        }
+
+        .timeline-left {
+            min-width: 200px;
+            text-align: right;
+        }
+
+        .timeline-company {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-bright);
+        }
+
+        .timeline-role {
+            font-size: 13px;
+            color: var(--accent-glow);
+            margin-top: 4px;
+        }
+
+        .timeline-period {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-top: 6px;
+            flex-shrink: 0;
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-content ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .timeline-content li {
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.8;
+            padding-left: 16px;
+            position: relative;
+        }
+
+        .timeline-content li::before {
+            content: '›';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* Stats Row */
+        .stats-row {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .stat-box {
+            flex: 1;
+            text-align: center;
+            padding: 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-glow), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        /* Fit Matrix */
+        .fit-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        .fit-table th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .fit-table td {
+            padding: 14px 16px;
+            font-size: 14px;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .fit-table td:first-child {
+            border-left: 1px solid var(--border);
+            border-radius: 10px 0 0 10px;
+        }
+
+        .fit-table td:last-child {
+            border-right: 1px solid var(--border);
+            border-radius: 0 10px 10px 0;
+        }
+
+        .match-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .match-badge.high {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--green);
+        }
+
+        .match-badge.mid {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--gold);
+        }
+
+        /* Skills Grid */
+        .skill-category {
+            margin-bottom: 24px;
+        }
+
+        .skill-category-title {
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .skill-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-pill {
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .skill-pill.featured {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.25);
+            color: var(--accent-glow);
+        }
+
+        /* CTA Slide */
+        .cta-title {
+            font-size: 48px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--text-bright), var(--accent-glow), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .cta-subtitle {
+            font-size: 18px;
+            color: var(--text-dim);
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .cta-points {
+            display: flex;
+            gap: 32px;
+            justify-content: center;
+        }
+
+        .cta-point {
+            text-align: center;
+            padding: 24px 32px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            min-width: 200px;
+        }
+
+        .cta-point-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .cta-point-text {
+            font-size: 15px;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        /* ===== NAVIGATION ===== */
+        .nav-bar {
+            position: fixed;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 10px 20px;
+            background: rgba(10, 22, 40, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            z-index: 1000;
+        }
+
+        .nav-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .nav-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-dot.active {
+            background: var(--accent);
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.5);
+            width: 24px;
+            border-radius: 4px;
+        }
+
+        .nav-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: var(--surface);
+            border-color: var(--accent);
+        }
+
+        .slide-counter {
+            font-size: 12px;
+            color: var(--text-dim);
+            min-width: 40px;
+            text-align: center;
+        }
+
+        /* Project highlight */
+        .project-highlight {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(139, 92, 246, 0.05));
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+
+        .project-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-bright);
+            margin-bottom: 8px;
+        }
+
+        .project-meta {
+            font-size: 13px;
+            color: var(--accent-glow);
+            margin-bottom: 16px;
+        }
+
+        .project-desc {
+            font-size: 14px;
+            color: var(--text-dim);
+            line-height: 1.8;
+        }
+
+        .project-results {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .project-result {
+            padding: 8px 16px;
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--green);
+        }
+
+        /* Venn diagram style */
+        .venn-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 32px 0;
+            position: relative;
+            height: 260px;
+        }
+
+        .venn-circle {
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            position: absolute;
+        }
+
+        .venn-circle.left {
+            background: rgba(59, 130, 246, 0.12);
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            left: calc(50% - 200px);
+            color: var(--accent-glow);
+        }
+
+        .venn-circle.right {
+            background: rgba(245, 158, 11, 0.12);
+            border: 2px solid rgba(245, 158, 11, 0.3);
+            left: calc(50% - 40px);
+            color: var(--gold-light);
+        }
+
+        .venn-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 3;
+            background: rgba(139, 92, 246, 0.2);
+            border: 2px solid rgba(139, 92, 246, 0.4);
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #C4B5FD;
+            text-align: center;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .animate-in {
+            animation: fadeInUp 0.6s ease both;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        .delay-4 {
+            animation-delay: 0.4s;
+        }
+
+        .delay-5 {
+            animation-delay: 0.5s;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="slides-container" id="slidesContainer">
+
+        <!-- ===== SLIDE 0: COVER ===== -->
+        <div class="slide active" id="slide-0">
+            <div class="grid-bg"></div>
+            <div class="cover-content">
+                <div class="cover-badge">Application for AI PM</div>
+                <div class="cover-name">盧德昕 Dayce Lu</div>
+                <div class="cover-subtitle">AI Product Manager · 5+ Years Experience</div>
+                <div class="cover-tags">
+                    <span class="cover-tag highlight">AI 產品管理</span>
+                    <span class="cover-tag highlight">Computer Vision</span>
+                    <span class="cover-tag">金融數據分析</span>
+                    <span class="cover-tag">跨部門協作</span>
+                    <span class="cover-tag">Agile / Scrum</span>
+                </div>
+                <div class="cover-target">
+                    🏦 目標職位：永豐金控 · 數位科技處 · 人工智慧實驗組 · AI PM
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 1: WHY ME ===== -->
+        <div class="slide" id="slide-1">
+            <div class="grid-bg"></div>
+            <div class="content-wrapper">
+                <div class="section-number">01</div>
+                <div class="section-title">為什麼是我？</div>
+                <div class="section-subtitle">AI 產品實戰 × 金融業域知識 — 稀缺的雙棲背景</div>
+
+                <div class="venn-wrapper">
+                    <div class="venn-circle left">
+                        🤖 AI 產品<br>實戰經驗
+                    </div>
+                    <div class="venn-circle right">
+                        🏦 金融業<br>域知識
+                    </div>
+                    <div class="venn-center">
+                        ✦ 我的定位 ✦<br>
+                        AI × Finance PM
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-icon blue">🤖</div>
+                        <div class="card-title">AI 產品落地經驗</div>
+                        <div class="card-desc">
+                            在 QNAP 主導 Computer Vision、語義搜尋、LLM AI 助理等功能從 0 到 1 的產品化，熟悉 AI 專案從需求定義到部署上線的完整流程。
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon gold">🏦</div>
+                        <div class="card-title">金融業務理解</div>
+                        <div class="card-desc">
+                            在凱基銀行擔任儲備幹部，深入行銷、風險、營運等 BU，理解金融場景的數據應用痛點與合規需求。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 2: EXPERIENCE OVERVIEW ===== -->
+        <div class="slide" id="slide-2">
+            <div class="grid-bg"></div>
+            <div class="content-wrapper">
+                <div class="section-number">02</div>
+                <div class="section-title">經歷總覽</div>
+                <div class="section-subtitle">從金融分析到 AI 產品 — 持續累積跨域能力</div>
+
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <div class="stat-number">5+</div>
+                        <div class="stat-label">年產品 / 專案管理經驗</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">3</div>
+                        <div class="stat-label">個 AI 功能從 0→1 落地</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">100+</div>
+                        <div class="stat-label">個軟體功能交付上線</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">3 mo</div>
+                        <div class="stat-label">MVP AI 助理上線週期</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-left">
+                        <div class="timeline-company">QNAP Systems</div>
+                        <div class="timeline-role">AI Product Manager</div>
+                        <div class="timeline-period">2023.07 – Present</div>
+                    </div>
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <ul>
+                            <li>主導 Computer Vision（CNN 人臉/物件辨識）、Embedding 語義搜尋、LLM AI 助理等功能開發</li>
+                            <li>撰寫 PRD，將 AI 需求對齊硬體限制（CPU、記憶體、邊緣加速器）確保效能可擴展</li>
+                            <li>帶領跨部門 Agile 團隊，3 個月內交付 AI 助理 MVP</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-left">
+                        <div class="timeline-company">凱基銀行</div>
+                        <div class="timeline-role">MA · 數據分析</div>
+                        <div class="timeline-period">2022.03 – 2023.05</div>
+                    </div>
+                    <div class="timeline-dot"
+                        style="background: var(--gold); box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);"></div>
+                    <div class="timeline-content">
+                        <ul>
+                           <li>跨 BU 數據分析（行銷、風控、營運），以 SQL 建立分析模型驅動決策</li>
+                            <li>協調風控、法遵、產品團隊，優化端到端服務流程</li>
+                            <li>產出數據洞察報告，向高層提報績效分析與策略建議</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 3: KEY PROJECT - AI ===== -->
+        <div class="slide" id="slide-3">
+            <div class="grid-bg"></div>
+            <div class="content-wrapper">
+                <div class="section-number">03</div>
+                <div class="section-title">AI 產品實戰案例</div>
+                <div class="section-subtitle">從需求定義 → PRD → 開發協作 → 驗收 → 上線的完整 PM 流程</div>
+
+                <div class="project-highlight">
+                    <div class="project-title">🧠 QuMagie — AI 驅動的智慧相簿</div>
+                    <div class="project-meta">QNAP NAS · Web / Mobile · CNN + Embedding Model</div>
+                    <div class="project-desc">
+                        主導 NAS 平台上的 AI 照片管理功能，包含人臉辨識、物件偵測、場景分類、AI 語義搜尋等。
+                        定義 SBE 驗收矩陣與 AI 模型效能需求，協調 AI Core、前端、QA 團隊交付。
+                    </div>
+                    <div class="project-results">
+                        <span class="project-result">✓ 人臉 / 物件 / 場景辨識</span>
+                        <span class="project-result">✓ 語義搜尋 (Embedding)</span>
+                        <span class="project-result">✓ 重複 / 相似照片判定</span>
+                    </div>
+                </div>
+
+                <div class="project-highlight"
+                    style="background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(59, 130, 246, 0.05)); border-color: rgba(139, 92, 246, 0.15);">
+                    <div class="project-title">💬 AI 助理 — LLM-based Conversational AI</div>
+                    <div class="project-meta">MVP 3 個月上線 · 多輪對話 · NAS 功能整合</div>
+                    <div class="project-desc">
+                        從零開始定義 AI 助理產品方向，完成使用者訪談、PRD 撰寫、Prompt Engineering 設計，
+                        帶領工程團隊以 Agile 方式在 3 個月內交付 MVP，並持續迭代優化。
+                    </div>
+                    <div class="project-results">
+                        <span class="project-result">✓ 3 個月 MVP 上線</span>
+                        <span class="project-result">✓ Agile 跨部門協作</span>
+                        <span class="project-result">✓ 持續迭代優化中</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 4: FIGMA PROTOTYPE ===== -->
+        <div class="slide" id="slide-4">
+            <div class="grid-bg"></div>
+            <div class="content-wrapper" style="max-width: 1200px;">
+                <div class="section-number">04</div>
+                <div class="section-title">產品 UI / UX 原型</div>
+                <div class="section-subtitle">Figma 獨立實作：QuONE All-in-One App（可直接互動預覽）</div>
+
+                <div
+                    style="width: 100%; height: 500px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.5); background: #1E1E1E;">
+                    <iframe style="border: none;" width="100%" height="100%"
+                        src="https://www.figma.com/embed?embed_host=share&url=https%3A%2F%2Fwww.figma.com%2Fmake%2FBGLVHeKWyvxciSlsYVcvq4%2FQuONE-All-in-One-App%3Ft%3DuSUiF585oLajnR81-1%26preview-route%3D%252Fphotos"
+                        allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 5: FINANCE DOMAIN ===== -->
+        <div class="slide" id="slide-5">
+            <div class="grid-bg"></div>
+            <div class="content-wrapper">
+                <div class="section-number">05</div>
+                <div class="section-title">金融場景理解</div>
+                <div class="section-subtitle">在凱基銀行的實戰經歷，讓我理解金融業 AI 的落地痛點</div>
+
+                <div class="three-col">
+                    <div class="card">
+                        <div class="card-icon gold">📊</div>
+                        <div class="card-title">行銷分析</div>
+                        <div class="card-desc">
+                            以 SQL 分析活動成效與客戶行為數據，識別瓶頸並優化轉換流程。理解<strong
+                                style="color: var(--gold-light);">客戶分群、精準行銷</strong>的數據需求。
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon green">🛡️</div>
+                        <div class="card-title">風控 & 法遵</div>
+                        <div class="card-desc">
+                            與風控、法遵團隊協作，理解<strong style="color: var(--green);">金融業合規限制</strong>如何影響產品設計與數據使用邊界。
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon purple">⚙️</div>
+                        <div class="card-title">營運優化</div>
+                        <div class="card-desc">
+                            產出數據洞察驅動的策略建議，向高層提報。理解如何將<strong style="color: #C4B5FD;">分析結果轉化為可執行策略</strong>。
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-highlight"
+                    style="margin-top: 32px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(245, 158, 11, 0.03)); border-color: rgba(245, 158, 11, 0.15);">
+                    <div class="project-title" style="font-size: 17px;">💡 我能為永豐 AI 實驗組帶來的金融洞察</div>
+                    <div class="project-desc" style="margin-top: 12px;">
+                        <strong style="color: var(--gold-light);">理解業務語言：</strong>能直接與行銷、風控、營運等 BU 溝通需求，不需要翻譯層。<br>
+                        <strong style="color: var(--gold-light);">知道數據在哪裡：</strong>了解銀行內部數據流與系統架構，能快速識別 AI 可介入的場景。<br>
+                        <strong style="color: var(--gold-light);">懂合規的邊界：</strong>在設計 AI 功能時，會主動考量資料使用限制與法遵要求。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 6: FIT MATRIX ===== -->
+        <div class="slide" id="slide-6">
+            <div class="grid-bg"></div>
+            <div class="content-wrapper">
+                <div class="section-number">06</div>
+                <div class="section-title">職位需求對照</div>
+                <div class="section-subtitle">永豐金控 AI 實驗組 PM 的 JD 需求 vs 我的經驗匹配</div>
+
+                <table class="fit-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">JD 需求</th>
+                            <th style="width: 45%;">我的對應經驗</th>
+                            <th style="width: 25%;">匹配度</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="color: var(--text-bright); font-weight: 500;">AI 專案開發 / 管理經驗</td>
+                            <td>QNAP 主導 CV、語義搜尋、LLM AI 助理三大 AI 產品線</td>
+                            <td><span class="match-badge high">● 高度匹配</span></td>
+                        </tr>
+                        <tr>
+                            <td style="color: var(--text-bright); font-weight: 500;">需求訪談 → PRD → UAT</td>
+                            <td>完整執行 Story → SBE → AC → QA 驗收流程（Jira + Confluence）</td>
+                            <td><span class="match-badge high">● 高度匹配</span></td>
+                        </tr>
+                        <tr>
+                            <td style="color: var(--text-bright); font-weight: 500;">與工程師討論技術可行性</td>
+                            <td>日常與 AI Core、前端、後端工程師協作，定義 SBE 驗收矩陣與效能閾值</td>
+                            <td><span class="match-badge high">● 高度匹配</span></td>
+                        </tr>
+                        <tr>
+                            <td style="color: var(--text-bright); font-weight: 500;">CNN / RNN 等 AI 知識</td>
+                            <td>管理 CNN-based 人臉辨識、物件偵測功能；定義 Embedding 語義搜尋需求</td>
+                            <td><span class="match-badge high">● 高度匹配</span></td>
+                        </tr>
+                        <tr>
+                            <td style="color: var(--text-bright); font-weight: 500;">模型開發 / API / Git</td>
+                            <td>日常使用 Git、Python、API 整合；協調模型部署至邊緣裝置</td>
+                            <td><span class="match-badge mid">● 部分匹配</span></td>
+                        </tr>
+                        <tr>
+                            <td style="color: var(--text-bright); font-weight: 500;">金融領域知識</td>
+                            <td>凱基銀行 MA，跨 BU 數據分析（行銷、風控、營運）</td>
+                            <td><span class="match-badge high">● 高度匹配</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 7: PM WORKFLOW ===== -->
+        <div class="slide" id="slide-7">
+            <div class="grid-bg"></div>
+            <div class="content-wrapper">
+                <div class="section-number">07</div>
+                <div class="section-title">我的 AI PM 工作流</div>
+                <div class="section-subtitle">從業務需求到產品交付的標準化流程</div>
+
+                <div class="three-col" style="margin-bottom: 32px;">
+                    <div class="card" style="text-align: center; border-color: rgba(59, 130, 246, 0.2);">
+                        <div style="font-size: 32px; margin-bottom: 12px;">🎯</div>
+                        <div class="card-title">需求定義</div>
+                        <div class="card-desc">
+                            用戶訪談<br>
+                            撰寫 User Story<br>
+                            定義 SBE 驗收矩陣<br>
+                            技術可行性評估
+                        </div>
+                    </div>
+                    <div class="card" style="text-align: center; border-color: rgba(139, 92, 246, 0.2);">
+                        <div style="font-size: 32px; margin-bottom: 12px;">⚡</div>
+                        <div class="card-title">開發協作</div>
+                        <div class="card-desc">
+                            PRD 撰寫 & Review<br>
+                            Sprint Planning<br>
+                            工程師技術討論<br>
+                            進度追蹤 & 風險管理
+                        </div>
+                    </div>
+                    <div class="card" style="text-align: center; border-color: rgba(16, 185, 129, 0.2);">
+                        <div style="font-size: 32px; margin-bottom: 12px;">🚀</div>
+                        <div class="card-title">交付驗收</div>
+                        <div class="card-desc">
+                            AC 驗收測試<br>
+                            Release 管理<br>
+                            上線監控<br>
+                            數據驅動迭代
+                        </div>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card" style="border-left: 3px solid var(--accent);">
+                        <div class="card-title" style="font-size: 14px;">📋 產出文件</div>
+                        <div class="card-desc">
+                            PRD · BRD · User Story · SBE 矩陣 · AC 驗收標準 · Release Note · 簡報
+                        </div>
+                    </div>
+                    <div class="card" style="border-left: 3px solid var(--gold);">
+                        <div class="card-title" style="font-size: 14px;">🔧 工具鏈</div>
+                        <div class="card-desc">
+                            Jira · Confluence · Figma · Git · SQL · Python · Axure
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 8: SKILLS ===== -->
+        <div class="slide" id="slide-8">
+            <div class="grid-bg"></div>
+            <div class="content-wrapper">
+                <div class="section-number">08</div>
+                <div class="section-title">技能 & 學歷</div>
+                <div class="section-subtitle"></div>
+
+                <div class="two-col">
+                    <div>
+                        <div class="skill-category">
+                            <div class="skill-category-title">AI / 技術</div>
+                            <div class="skill-pills">
+                                <span class="skill-pill featured">Computer Vision (CNN)</span>
+                                <span class="skill-pill featured">Embedding / 語義搜尋</span>
+                                <span class="skill-pill featured">LLM / Prompt Engineering</span>
+                                <span class="skill-pill">Python</span>
+                                <span class="skill-pill">SQL</span>
+                                <span class="skill-pill">Git</span>
+                                <span class="skill-pill">API 整合</span>
+                            </div>
+                        </div>
+
+                        <div class="skill-category">
+                            <div class="skill-category-title">產品管理</div>
+                            <div class="skill-pills">
+                                <span class="skill-pill featured">Agile / Scrum</span>
+                                <span class="skill-pill">PRD / BRD</span>
+                                <span class="skill-pill">User Story / SBE</span>
+                                <span class="skill-pill">Jira</span>
+                                <span class="skill-pill">Confluence</span>
+                                <span class="skill-pill">Axure</span>
+                                <span class="skill-pill">Figma</span>
+                            </div>
+                        </div>
+
+                        <div class="skill-category">
+                            <div class="skill-category-title">AI 原型工具</div>
+                            <div class="skill-pills">
+                                <span class="skill-pill">Antigravity</span>
+                                <span class="skill-pill">Claude Code</span>
+                                <span class="skill-pill">Figma Make</span>
+                                <span class="skill-pill">GenAI Applications</span>
+                            </div>
+                        </div>
+
+                        <div class="skill-category">
+                            <div class="skill-category-title">語言能力</div>
+                            <div class="skill-pills">
+                                <span class="skill-pill">中文（母語）</span>
+                                <span class="skill-pill">英文（流利）</span>
+                                <span class="skill-pill">西班牙文（交換學生）</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="card" style="margin-bottom: 16px;">
+                            <div class="card-icon blue">🎓</div>
+                            <div class="card-title">國立成功大學</div>
+                            <div class="card-desc">
+                                碩士 · 會計資訊<br>
+                                <span style="color: var(--text-dim);">2020 – 2022</span>
+                            </div>
+                        </div>
+                        <div class="card" style="margin-bottom: 16px;">
+                            <div class="card-icon purple">🎓</div>
+                            <div class="card-title">國立臺灣科技大學</div>
+                            <div class="card-desc">
+                                學士 · 外國語文<br>
+                                <span style="color: var(--text-dim);">2016 – 2020</span>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-icon gold">🌍</div>
+                            <div class="card-title">Universidad de Málaga</div>
+                            <div class="card-desc">
+                                交換學生 · 企業管理<br>
+                                <span style="color: var(--text-dim);">2019 – 2020・西班牙</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SLIDE 9: THANK YOU ===== -->
+        <div class="slide" id="slide-9">
+            <div class="grid-bg"></div>
+            <div class="content-wrapper" style="text-align: center;">
+                <div class="cta-title">感謝您的時間</div>
+                <div class="cta-subtitle">期待有機會為永豐金控的 AI 實驗組貢獻所長</div>
+
+                <div class="cta-points">
+                    <div class="cta-point">
+                        <div class="cta-point-icon">🤖</div>
+                        <div class="cta-point-text">AI 產品<br>實戰落地能力</div>
+                    </div>
+                    <div class="cta-point">
+                        <div class="cta-point-icon">🏦</div>
+                        <div class="cta-point-text">金融業務<br>場景理解</div>
+                    </div>
+                    <div class="cta-point">
+                        <div class="cta-point-icon">🔗</div>
+                        <div class="cta-point-text">跨部門溝通<br>技術 ↔ 業務橋樑</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 48px; color: var(--text-dim); font-size: 15px;">
+                    盧德昕 Dayce Lu<br>
+                    <span style="font-size: 13px; color: var(--accent-glow);">AI Product Manager · Open to New
+                        Opportunities</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-bar">
+        <button class="nav-btn" onclick="prevSlide()">‹</button>
+        <div class="nav-dots" id="navDots"></div>
+        <span class="slide-counter" id="slideCounter">1 / 10</span>
+        <button class="nav-btn" onclick="nextSlide()">›</button>
+    </div>
+
+    <script>
+        const totalSlides = 10;
+        let currentSlide = 0;
+
+        // Initialize dots
+        const dotsContainer = document.getElementById('navDots');
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = `nav-dot${i === 0 ? ' active' : ''}`;
+            dot.onclick = () => goToSlide(i);
+            dotsContainer.appendChild(dot);
+        }
+
+        function goToSlide(index) {
+            if (index === currentSlide || index < 0 || index >= totalSlides) return;
+
+            const current = document.getElementById(`slide-${currentSlide}`);
+            const next = document.getElementById(`slide-${index}`);
+
+            current.classList.remove('active');
+            current.classList.add('exit');
+
+            setTimeout(() => {
+                current.classList.remove('exit');
+            }, 600);
+
+            next.classList.add('active');
+            currentSlide = index;
+
+            // Update dots
+            document.querySelectorAll('.nav-dot').forEach((d, i) => {
+                d.className = `nav-dot${i === index ? ' active' : ''}`;
+            });
+
+            // Update counter
+            document.getElementById('slideCounter').textContent = `${index + 1} / ${totalSlides}`;
+        }
+
+        function nextSlide() { goToSlide(currentSlide + 1); }
+        function prevSlide() { goToSlide(currentSlide - 1); }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+        });
+
+        // Touch support
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+        document.addEventListener('touchend', (e) => {
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
+        });
+    </script>
+</body>
+
+</html>
